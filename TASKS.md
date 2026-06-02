@@ -2,9 +2,10 @@
 
 ## Current Status
 
-Current phase: Phase 1 — planning docs.
+Current phase: Phase 2 — app scaffold.
 
-Application code has not started yet.
+Next.js app, TypeScript, Tailwind, shadcn/ui, base folder structure,
+root layout, and placeholder pages are in place.
 
 ## Resolved Decisions (Phase 1)
 
@@ -22,7 +23,7 @@ Application code has not started yet.
 - **Sprints** omit `week_number` in V1.
 - **Test scripts**: require `npm run lint` and `npm run typecheck` always; `npm run test` only after Vitest is added; `npm run test:e2e` only after Playwright is installed.
 - **Mock user**: single-user local app until Phase 5; mock data uses `MOCK_USER_ID = "mock-user-001"` in `lib/mock/constants.ts`. No auth logic before Phase 5; `auth.users(id)` references are Phase 5 schema only.
-- **Sprint progress** is completion-count based: `done_tasks / non_skipped_sprint_tasks * 100` (done = `status === "done"`; skipped excluded from denominator). Project progress stays average task progress; area progress stays average non-skipped task progress.
+- **Sprint progress** is completion-count based: `done_tasks / non_skipped_sprint_tasks * 100` (done = `status === "done"`; skipped excluded from denominator). Project progress is the average progress of linked non-skipped tasks; goal progress is the average progress of linked non-archived projects; area progress is the average progress of non-skipped tasks in that area. All four exclude skipped/archived items from the denominator and return 0 when there are none.
 - **Today's top tasks**: ranked by `getTodaysTopTasks(tasks, limit = 3)` in `lib/reminders/` — overdue → due today → high-priority upcoming, then priority (critical>high>medium>low), then shortest estimated time. Excludes done/skipped; excludes deferred unless overdue or due today.
 - **Per-task reminders deferred**: `reminder_time` removed from the MVP schema and types. MVP reminders derive from due dates, status, project deadlines, and slipping. Future fields: `reminder_time`, `reminder_channel`, `reminder_enabled`.
 
@@ -49,11 +50,11 @@ Application code has not started yet.
 - [x] Install date-fns
 - [x] Install Recharts
 - [x] Install Framer Motion
-- [ ] Install Zod
+- [x] Install Zod
 - [x] Create base folder structure
 - [x] Create root layout
 - [x] Create placeholder pages
-- [ ] Add basic dark theme
+- [x] Add basic dark theme
 
 ## Phase 3: Static Dashboard With Mock Data
 

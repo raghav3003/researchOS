@@ -87,7 +87,6 @@ export interface Task {
   estimatedMinutes?: number;
   actualMinutes?: number;
   progress: number;
-  reminderTime?: string;
   notes?: string;
   completedAt?: string;
   createdAt: string;

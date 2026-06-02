@@ -183,14 +183,20 @@ Task progress (stored on the task):
 Project progress (derived):
 
 ```text
-average progress of tasks linked to that project
+average progress of linked non-skipped tasks
 ```
+
+- Skipped tasks are excluded from the denominator.
+- If a project has no linked non-skipped tasks, project progress = 0.
 
 Goal progress (derived):
 
 ```text
-average progress of projects linked to that goal
+average progress of linked non-archived projects
 ```
+
+- Archived projects are excluded from the denominator.
+- If a goal has no linked non-archived projects, goal progress = 0.
 
 Sprint progress (derived, **completion-count based** — not average task progress):
 

@@ -1,5 +1,9 @@
 import type { Project, Task } from "@/types";
 
+// Default slipping buffer (percent). Configurable in Settings later; no
+// user_preferences table in the MVP.
+export const DEFAULT_SLIPPING_BUFFER_PERCENT = 15;
+
 function startOfToday(): Date {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -48,7 +52,7 @@ export function isProjectSlipping(
   project: Project,
   projectProgress: number,
   linkedTasksCount: number,
-  buffer = 15,
+  buffer = DEFAULT_SLIPPING_BUFFER_PERCENT,
 ): boolean {
   if (!project.deadline) return false;
   if (linkedTasksCount === 0) return false;
