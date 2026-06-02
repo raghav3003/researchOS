@@ -1,78 +1,36 @@
-# ResearchOS
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-ResearchOS is an open-source research productivity dashboard for students, researchers, and builders managing long-term technical goals.
+## Getting Started
 
-It helps users define goals, break them into projects, track tasks, manage reading resources, plan weekly sprints, monitor progress, and receive reminders when work is overdue or projects are slipping.
+First, run the development server:
 
-## Why ResearchOS?
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-Most task managers are generic. ResearchOS is designed specifically for people working on complex, long-term intellectual projects such as:
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-- research papers
-- technical learning plans
-- AI/ML projects
-- job preparation
-- open-source project execution
-- weekly research sprints
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-The main question ResearchOS helps answer every morning is:
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-> What should I focus on today to make meaningful progress?
+## Learn More
 
-## Core Features
+To learn more about Next.js, take a look at the following resources:
 
-MVP:
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-- Morning Command Center dashboard
-- Goal tracking
-- Project tracking
-- Task tracking
-- Reading/resource tracker
-- Weekly sprint planning
-- Progress calculation
-- Overdue task detection
-- Slipping project detection
-- In-app reminders
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-Future:
+## Deploy on Vercel
 
-- Analytics page and charts
-- Daily check-ins
-- Recurring tasks
-- Custom user-defined areas
-- Email reminders
-- Telegram reminders
-- AI task breakdown
-- AI weekly planning assistant
-- Calendar integration
-- Public roadmap sharing
-- Markdown export
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-## Tech Stack
-
-Planned stack:
-
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- Supabase
-- Recharts
-- Framer Motion
-- date-fns
-- lucide-react
-- Zod
-- Playwright
-- Vercel
-
-## Development Status
-
-Current phase: Planning and architecture.
-
-## Local Development
-
-Instructions will be added after the Next.js app is initialized.
-
-## License
-
-MIT
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

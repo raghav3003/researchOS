@@ -28,31 +28,31 @@ Application code has not started yet.
 
 ## Phase 1: Planning Docs
 
-- [ ] Create README.md
-- [ ] Create CLAUDE.md
-- [ ] Create PRD.md
-- [ ] Create ARCHITECTURE.md
-- [ ] Create DESIGN.md
-- [ ] Create DATABASE.md
-- [ ] Create TASKS.md
-- [ ] Create .env.example
-- [ ] Create .gitignore
-- [ ] Commit planning docs
+- [x] Create README.md
+- [x] Create CLAUDE.md
+- [x] Create PRD.md
+- [x] Create ARCHITECTURE.md
+- [x] Create DESIGN.md
+- [x] Create DATABASE.md
+- [x] Create TASKS.md
+- [x] Create .env.example
+- [x] Create .gitignore
+- [x] Commit planning docs
 
 ## Phase 2: App Scaffold
 
-- [ ] Initialize Next.js app
-- [ ] Configure TypeScript
-- [ ] Configure Tailwind CSS
-- [ ] Install shadcn/ui
-- [ ] Install lucide-react
-- [ ] Install date-fns
-- [ ] Install Recharts
-- [ ] Install Framer Motion
+- [x] Initialize Next.js app
+- [x] Configure TypeScript
+- [x] Configure Tailwind CSS
+- [x] Install shadcn/ui
+- [x] Install lucide-react
+- [x] Install date-fns
+- [x] Install Recharts
+- [x] Install Framer Motion
 - [ ] Install Zod
-- [ ] Create base folder structure
-- [ ] Create root layout
-- [ ] Create placeholder pages
+- [x] Create base folder structure
+- [x] Create root layout
+- [x] Create placeholder pages
 - [ ] Add basic dark theme
 
 ## Phase 3: Static Dashboard With Mock Data
