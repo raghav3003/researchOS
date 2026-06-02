@@ -1,0 +1,149 @@
+# ResearchOS Development Tasks
+
+## Current Status
+
+Current phase: Phase 1 — planning docs.
+
+Application code has not started yet.
+
+## Resolved Decisions (Phase 1)
+
+- **Progress is derived, not stored** for goals/projects/sprints; only `tasks.progress` is stored. Progress logic lives in `lib/progress/`.
+- **Analytics** is not MVP; the full analytics page stays in Phase 7. The MVP dashboard shows lightweight summaries and progress bars only.
+- **Daily check-ins** are deferred (future feature; `checkins` table is future-only).
+- **Planning docs stay in the repo root**; a `docs/` folder may be added later for deployment/testing/API docs.
+- **Areas** are fixed broad presets in V1: research, learning, building, career, admin, health, personal. Custom areas are deferred to V2.
+- **Foreign keys are nullable** (`projects.goal_id`, `tasks.project_id`, `resources.project_id`); the UI supports "Unassigned" items.
+- **Reminder logs** are future-only; MVP in-app reminders are derived from task/project data.
+- **Recurring tasks** are deferred; `is_recurring`/`recurrence_rule` are excluded from the MVP schema.
+- **Enum enforcement** uses TypeScript union types + Zod first; no Postgres enums initially.
+- **Settings** is a placeholder in the MVP; no `user_preferences` table.
+- **Slipping detection** applies only to projects with a deadline and at least one linked task. Buffer is a hardcoded constant `DEFAULT_SLIPPING_BUFFER_PERCENT = 15` (configurable in Settings later; no `user_preferences` yet).
+- **Sprints** omit `week_number` in V1.
+- **Test scripts**: require `npm run lint` and `npm run typecheck` always; `npm run test` only after Vitest is added; `npm run test:e2e` only after Playwright is installed.
+- **Mock user**: single-user local app until Phase 5; mock data uses `MOCK_USER_ID = "mock-user-001"` in `lib/mock/constants.ts`. No auth logic before Phase 5; `auth.users(id)` references are Phase 5 schema only.
+- **Sprint progress** is completion-count based: `done_tasks / non_skipped_sprint_tasks * 100` (done = `status === "done"`; skipped excluded from denominator). Project progress stays average task progress; area progress stays average non-skipped task progress.
+- **Today's top tasks**: ranked by `getTodaysTopTasks(tasks, limit = 3)` in `lib/reminders/` — overdue → due today → high-priority upcoming, then priority (critical>high>medium>low), then shortest estimated time. Excludes done/skipped; excludes deferred unless overdue or due today.
+- **Per-task reminders deferred**: `reminder_time` removed from the MVP schema and types. MVP reminders derive from due dates, status, project deadlines, and slipping. Future fields: `reminder_time`, `reminder_channel`, `reminder_enabled`.
+
+## Phase 1: Planning Docs
+
+- [ ] Create README.md
+- [ ] Create CLAUDE.md
+- [ ] Create PRD.md
+- [ ] Create ARCHITECTURE.md
+- [ ] Create DESIGN.md
+- [ ] Create DATABASE.md
+- [ ] Create TASKS.md
+- [ ] Create .env.example
+- [ ] Create .gitignore
+- [ ] Commit planning docs
+
+## Phase 2: App Scaffold
+
+- [ ] Initialize Next.js app
+- [ ] Configure TypeScript
+- [ ] Configure Tailwind CSS
+- [ ] Install shadcn/ui
+- [ ] Install lucide-react
+- [ ] Install date-fns
+- [ ] Install Recharts
+- [ ] Install Framer Motion
+- [ ] Install Zod
+- [ ] Create base folder structure
+- [ ] Create root layout
+- [ ] Create placeholder pages
+- [ ] Add basic dark theme
+
+## Phase 3: Static Dashboard With Mock Data
+
+- [ ] Create mock data files
+- [ ] Create dashboard page
+- [ ] Create app shell
+- [ ] Create sidebar
+- [ ] Create dashboard cards
+- [ ] Create today’s tasks component
+- [ ] Create overdue tasks component
+- [ ] Create weekly sprint progress component
+- [ ] Create active projects component
+- [ ] Create reading queue component
+- [ ] Create upcoming deadlines component
+- [ ] Create progress by area chart
+- [ ] Make dashboard responsive
+
+## Phase 4: Local Task, Resource, Project, and Goal Modules
+
+- [ ] Build task list
+- [ ] Build task form
+- [ ] Add task filters
+- [ ] Add task status updates
+- [ ] Add overdue detection
+- [ ] Build resource list
+- [ ] Build resource form
+- [ ] Add resource status updates
+- [ ] Build project list
+- [ ] Build project detail page
+- [ ] Build goal list
+- [ ] Build goal detail page
+- [ ] Add progress calculations
+
+## Phase 5: Supabase
+
+- [ ] Create Supabase project
+- [ ] Add environment variables
+- [ ] Create database schema
+- [ ] Add row-level security policies
+- [ ] Add Supabase client
+- [ ] Add auth
+- [ ] Add database access layer
+- [ ] Replace mock data with Supabase data
+- [ ] Test CRUD flows
+
+## Phase 6: Reminders and Sprints
+
+- [ ] Build reminder center
+- [ ] Add due-today detection
+- [ ] Add overdue detection
+- [ ] Add slipping project detection
+- [ ] Build weekly sprint planner
+- [ ] Add sprint task assignment
+- [ ] Add sprint progress
+- [ ] Add weekly retrospective
+
+## Phase 7: Analytics
+
+- [ ] Tasks completed chart
+- [ ] Progress by area chart
+- [ ] Reading status chart
+- [ ] Overdue trend chart
+- [ ] Project progress chart
+- [ ] Sprint completion chart
+
+## Phase 8: Testing
+
+- [ ] Install Playwright
+- [ ] Add dashboard smoke test
+- [ ] Add task creation test
+- [ ] Add task completion test
+- [ ] Add resource creation test
+- [ ] Add project progress test
+- [ ] Add responsive layout test
+
+## Phase 9: Deployment and Polish
+
+- [ ] Polish UI
+- [ ] Add empty states
+- [ ] Add loading states
+- [ ] Add error states
+- [ ] Add seed demo data
+- [ ] Add README screenshots
+- [ ] Deploy to Vercel
+- [ ] Add deployment instructions
+
+## Future AI Features
+
+- [ ] AI task breakdown
+- [ ] AI weekly planner
+- [ ] AI retrospective summary
+- [ ] AI resource-to-task conversion
+- [ ] Public roadmap export
