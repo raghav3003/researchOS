@@ -2,9 +2,15 @@
 
 ## 1. Overview
 
-ResearchOS will use Supabase Postgres.
+ResearchOS uses Supabase Postgres.
 
-The MVP will begin with mock data. The database will be added after the core UI is stable.
+As of Phase 5, Supabase is the **source of truth** for the core modules (tasks,
+resources, projects, goals). The concrete schema, Row-Level Security policies,
+and `updated_at` triggers live in
+`supabase/migrations/001_initial_schema.sql`. Apply that file manually in the
+Supabase SQL Editor (Dashboard → SQL Editor → New query → paste → Run) unless
+the Supabase CLI is configured. The dashboard still renders static mock data and
+was not migrated in Phase 5.
 
 All user-owned tables must include:
 
@@ -20,7 +26,8 @@ Row-level security must ensure users can only access their own data.
 - **Progress is derived, never stored** for goals and projects. Only `tasks.progress` is stored. Project/goal/sprint progress is computed in `lib/progress/` (see ARCHITECTURE.md §8). The schema therefore has no `progress` column on `goals` or `projects`.
 - **Foreign keys are nullable in V1.** `projects.goal_id`, `tasks.project_id`, and `resources.project_id` are all nullable so users can have unassigned projects/tasks/resources.
 - **Enum-like fields are stored as `text`** and validated in the application via TypeScript union types and Zod (see §3). Postgres enums are not used; `check` constraints may be added later once the schema stabilizes.
-- **`auth.users(id)` references are eventual Phase 5 schema only.** Until Phase 5 the app is a single-user local app; mock data uses a hardcoded `MOCK_USER_ID = "mock-user-001"` defined in `lib/mock/constants.ts`. No auth logic exists before Phase 5.
+- **`auth.users(id)` references are live as of Phase 5.** Every user-owned table has `user_id uuid not null references auth.users(id) on delete cascade`, and RLS restricts rows to `auth.uid() = user_id`. The dashboard still uses mock data (`lib/mock/`) and is not yet wired to Supabase.
+- **Deletes never cascade across user work.** `goals → projects`, `projects → tasks`, and `projects → resources` use `on delete set null`, so deleting a goal or project unassigns its children instead of deleting them. The db access layer also unassigns explicitly before deleting (`lib/db/goals.ts`, `lib/db/projects.ts`). Only deleting the user account itself cascades.
 
 ## 2. Tables
 
@@ -147,10 +154,15 @@ Fields:
 
 ```text
 id uuid primary key
-sprint_id uuid references sprints(id)
-task_id uuid references tasks(id)
+user_id uuid references auth.users(id)   -- direct column, used for RLS
+sprint_id uuid references sprints(id) on delete cascade
+task_id uuid references tasks(id) on delete cascade
 created_at timestamp
+unique (sprint_id, task_id)
 ```
+
+`sprint_tasks` carries its own `user_id` column so Row-Level Security can be
+enforced directly on the join without a subquery.
 
 > **Note:** `checkins` (daily check-ins) and `reminder_logs` are **not** part of the MVP schema. MVP in-app reminders are derived from task/project data and do not require persistence. Both tables are documented in §5 Future Extensions.
 

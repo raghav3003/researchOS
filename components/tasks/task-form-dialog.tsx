@@ -22,7 +22,7 @@ import {
   TASK_STATUS_OPTIONS,
 } from "@/lib/labels";
 import { UNASSIGNED, taskFormSchema } from "@/lib/validators";
-import { useTasks } from "@/lib/local-store/hooks";
+import { useTasks } from "@/lib/store/hooks";
 
 interface TaskFormState {
   title: string;

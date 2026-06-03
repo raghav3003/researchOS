@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RESOURCE_STATUS_OPTIONS } from "@/lib/labels";
-import { useResources } from "@/lib/local-store/hooks";
+import { useResources } from "@/lib/store/hooks";
 
 export function ResourceListItem({
   resource,

@@ -33,7 +33,7 @@ import {
 } from "@/lib/progress";
 import { isProjectSlipping } from "@/lib/reminders";
 import { formatDueLabel } from "@/lib/dates";
-import { useResearchStore } from "@/lib/local-store/hooks";
+import { useResearchStore } from "@/lib/store/hooks";
 
 export function ProjectDetail({ projectId }: { projectId: string }) {
   const store = useResearchStore();

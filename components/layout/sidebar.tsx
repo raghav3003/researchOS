@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { SignOutButton } from "@/components/layout/sign-out-button";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -83,6 +84,9 @@ export function Sidebar() {
             <Brand />
           </div>
           <NavLinks />
+          <div className="mt-auto">
+            <SignOutButton />
+          </div>
         </div>
       </aside>
 
@@ -120,6 +124,9 @@ export function Sidebar() {
               </button>
             </div>
             <NavLinks onNavigate={() => setMobileOpen(false)} />
+            <div className="mt-auto">
+              <SignOutButton />
+            </div>
           </div>
         </div>
       )}

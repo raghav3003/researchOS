@@ -2,10 +2,13 @@
 
 ## Current Status
 
-Current phase: Phase 2 — app scaffold.
+Current phase: Phase 5 — Supabase auth and CRUD.
 
-Next.js app, TypeScript, Tailwind, shadcn/ui, base folder structure,
-root layout, and placeholder pages are in place.
+Supabase is now the source of truth for the core modules (tasks, resources,
+projects, goals). Email/password auth, Postgres tables with Row-Level Security,
+a database access layer (`lib/db/`), and Supabase client utilities
+(`lib/supabase/`) are in place. localStorage is no longer the source of truth.
+The dashboard intentionally remains static/mock for this phase.
 
 ## Resolved Decisions (Phase 1)
 
@@ -95,15 +98,25 @@ later wiring pass.
 
 ## Phase 5: Supabase
 
-- [ ] Create Supabase project
-- [ ] Add environment variables
-- [ ] Create database schema
-- [ ] Add row-level security policies
-- [ ] Add Supabase client
-- [ ] Add auth
-- [ ] Add database access layer
-- [ ] Replace mock data with Supabase data
-- [ ] Test CRUD flows
+- [ ] Create Supabase project (manual — see README / migration instructions)
+- [x] Add environment variables (documented in `.env.example`; values go in `.env.local`)
+- [x] Create database schema (`supabase/migrations/001_initial_schema.sql`)
+- [x] Add row-level security policies (in the same migration file)
+- [x] Add `updated_at` triggers (in the same migration file)
+- [x] Add Supabase client utilities (`lib/supabase/client.ts`, `server.ts`, `proxy.ts`)
+- [x] Add auth (email/password sign up / sign in / sign out + route protection via `proxy.ts`)
+- [x] Add database access layer (`lib/db/{goals,projects,tasks,resources}.ts`)
+- [x] Replace localStorage with Supabase data for tasks/resources/projects/goals
+- [ ] Test CRUD flows end-to-end against a live Supabase project (manual QA)
+
+Notes:
+
+- The SQL migration must be applied manually in the Supabase SQL Editor unless
+  the Supabase CLI is configured. See README.
+- localStorage is no longer the source of truth; the `lib/local-store/` module
+  was removed. The Supabase-backed store lives in `lib/store/`.
+- The dashboard still renders static mock data this phase and was intentionally
+  not migrated (it was kept stable).
 
 ## Phase 6: Reminders and Sprints
 

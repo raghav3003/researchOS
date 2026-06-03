@@ -12,7 +12,7 @@ import { GoalCard, type GoalCardData } from "@/components/goals/goal-card";
 import { GoalFormDialog } from "@/components/goals/goal-form-dialog";
 import { PRIORITY_RANK } from "@/lib/labels";
 import { calculateGoalProgress, getProjectsForGoal } from "@/lib/progress";
-import { useGoals } from "@/lib/local-store/hooks";
+import { useGoals } from "@/lib/store/hooks";
 
 export function GoalList() {
   const { goals, projects, tasks, hydrated, deleteGoal } = useGoals();

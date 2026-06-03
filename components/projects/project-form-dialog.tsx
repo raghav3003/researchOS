@@ -18,7 +18,7 @@ import { FormField } from "@/components/shared/form-field";
 import { SelectField } from "@/components/shared/select-field";
 import { PRIORITY_OPTIONS, PROJECT_STATUS_OPTIONS } from "@/lib/labels";
 import { UNASSIGNED, projectFormSchema } from "@/lib/validators";
-import { useProjects } from "@/lib/local-store/hooks";
+import { useProjects } from "@/lib/store/hooks";
 
 interface ProjectFormState {
   title: string;

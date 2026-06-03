@@ -17,7 +17,7 @@ import {
 import { ResourceListItem } from "@/components/resources/resource-list-item";
 import { ResourceFormDialog } from "@/components/resources/resource-form-dialog";
 import { PRIORITY_RANK } from "@/lib/labels";
-import { useResources } from "@/lib/local-store/hooks";
+import { useResources } from "@/lib/store/hooks";
 
 function sortResources(a: Resource, b: Resource): number {
   const doneA = a.status === "skipped" || a.status === "implemented" || a.status === "summarized";

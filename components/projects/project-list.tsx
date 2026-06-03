@@ -22,7 +22,7 @@ import {
   getTasksForProject,
 } from "@/lib/progress";
 import { isProjectSlipping } from "@/lib/reminders";
-import { useProjects } from "@/lib/local-store/hooks";
+import { useProjects } from "@/lib/store/hooks";
 
 export function ProjectList() {
   const { projects, goals, tasks, resources, hydrated, deleteProject } = useProjects();

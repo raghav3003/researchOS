@@ -1,5 +1,36 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase setup (Phase 5)
+
+As of Phase 5, Supabase is the source of truth for tasks, resources, projects,
+and goals (the dashboard still uses static mock data).
+
+1. Create a Supabase project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env.local` and fill in:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=...                 # Project Settings → API → Project URL
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...      # Project Settings → API → publishable key
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
+   ```
+
+   The legacy `anon` JWT also works via `NEXT_PUBLIC_SUPABASE_ANON_KEY` if you
+   prefer that naming.
+
+   The service role key is **not** used by the frontend — leave it out of any
+   `NEXT_PUBLIC_*` variable.
+
+3. Apply the database schema: open the Supabase Dashboard → **SQL Editor** → New
+   query, paste the contents of `supabase/migrations/001_initial_schema.sql`,
+   and **Run**. This creates the tables, Row-Level Security policies, and
+   `updated_at` triggers. (If you have the Supabase CLI configured you can run
+   the migration that way instead.)
+
+4. In **Authentication → Providers**, ensure Email is enabled. For quick local
+   testing you may disable "Confirm email" so sign-up logs in immediately.
+
+5. Run the dev server and visit `/login` to sign up.
+
 ## Getting Started
 
 First, run the development server:

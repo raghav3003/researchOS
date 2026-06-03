@@ -18,7 +18,7 @@ import { FormField } from "@/components/shared/form-field";
 import { SelectField } from "@/components/shared/select-field";
 import { PRIORITY_OPTIONS, PROJECT_STATUS_OPTIONS } from "@/lib/labels";
 import { goalFormSchema } from "@/lib/validators";
-import { useGoals } from "@/lib/local-store/hooks";
+import { useGoals } from "@/lib/store/hooks";
 
 interface GoalFormState {
   title: string;

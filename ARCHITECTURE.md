@@ -283,19 +283,32 @@ Exclusions:
 
 ## 11. Authentication
 
-Authentication will be added with Supabase Auth in Phase 5, after the MVP UI is stable.
+Authentication is implemented with Supabase Auth as of Phase 5 (email/password).
 
-Until Phase 5, the app behaves as a **single-user local app** with no auth logic. Mock data uses a hardcoded mock user ID, defined only inside mock files:
+Client utilities live in `lib/supabase/`:
 
-```text
-MOCK_USER_ID = "mock-user-001"   // lib/mock/constants.ts
-```
+- `client.ts` — browser client (`createBrowserClient`) for Client Components.
+- `server.ts` — server client (`createServerClient` + `next/headers` cookies) for
+  Server Components / Actions / Route Handlers.
+- `proxy.ts` — `updateSession` helper that refreshes the session cookie and gates
+  routes.
 
-The `auth.users(id)` references in DATABASE.md are eventual Phase 5 schema only and are not used during the mock phase.
+Route protection uses **Next.js 16 Proxy** (the renamed Middleware). The root
+`proxy.ts` calls `updateSession`, which:
 
-Supported auth methods (Phase 5+):
+- redirects unauthenticated users away from protected routes to `/login`, and
+- redirects authenticated users away from `/login` to `/dashboard`.
 
-- email/password
+Protected routes: `/dashboard`, `/tasks`, `/resources`, `/projects`, `/goals`,
+`/sprints`, `/analytics`, `/settings`. Public route: `/login`.
+
+The Supabase-backed client store lives in `lib/store/` (`StoreProvider` +
+hooks); it loads data through `lib/db/` and holds it in React state for the core
+modules. The dashboard still reads mock data (`lib/mock/`) and was not migrated.
+
+Supported auth methods:
+
+- email/password (implemented)
 - Google login later
 
 ## 12. Security

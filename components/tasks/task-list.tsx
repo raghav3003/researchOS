@@ -18,7 +18,7 @@ import { TaskListItem } from "@/components/tasks/task-list-item";
 import { TaskFormDialog } from "@/components/tasks/task-form-dialog";
 import { PRIORITY_RANK } from "@/lib/labels";
 import { parseLocalDate } from "@/lib/dates";
-import { useTasks } from "@/lib/local-store/hooks";
+import { useTasks } from "@/lib/store/hooks";
 
 function sortTasks(a: Task, b: Task): number {
   const doneA = a.status === "done" || a.status === "skipped";

@@ -24,7 +24,7 @@ import {
   RESOURCE_TYPE_OPTIONS,
 } from "@/lib/labels";
 import { UNASSIGNED, resourceFormSchema } from "@/lib/validators";
-import { useResources } from "@/lib/local-store/hooks";
+import { useResources } from "@/lib/store/hooks";
 
 interface ResourceFormState {
   title: string;

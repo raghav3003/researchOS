@@ -16,7 +16,7 @@ import {
 import { TASK_STATUS_OPTIONS } from "@/lib/labels";
 import { formatDueLabel } from "@/lib/dates";
 import { getTaskDueState } from "@/lib/reminders";
-import { useTasks } from "@/lib/local-store/hooks";
+import { useTasks } from "@/lib/store/hooks";
 import { cn } from "@/lib/utils";
 
 export function TaskListItem({ task, onEdit }: { task: Task; onEdit: (task: Task) => void }) {

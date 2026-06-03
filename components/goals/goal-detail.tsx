@@ -17,7 +17,7 @@ import {
   getProjectsForGoal,
 } from "@/lib/progress";
 import { formatDueLabel } from "@/lib/dates";
-import { useResearchStore } from "@/lib/local-store/hooks";
+import { useResearchStore } from "@/lib/store/hooks";
 
 export function GoalDetail({ goalId }: { goalId: string }) {
   const { goals, projects, tasks, hydrated } = useResearchStore();
