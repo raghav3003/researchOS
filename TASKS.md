@@ -74,19 +74,24 @@ root layout, and placeholder pages are in place.
 
 ## Phase 4: Local Task, Resource, Project, and Goal Modules
 
-- [ ] Build task list
-- [ ] Build task form
-- [ ] Add task filters
-- [ ] Add task status updates
-- [ ] Add overdue detection
-- [ ] Build resource list
-- [ ] Build resource form
-- [ ] Add resource status updates
-- [ ] Build project list
-- [ ] Build project detail page
-- [ ] Build goal list
-- [ ] Build goal detail page
-- [ ] Add progress calculations
+Local/mock CRUD modules backed by a localStorage store (`lib/local-store/`),
+seeded from `lib/mock/`. No Supabase/auth/AI yet. The dashboard intentionally
+still reads static mock data this phase; module edits do not flow to it until a
+later wiring pass.
+
+- [x] Build task list
+- [x] Build task form
+- [x] Add task filters
+- [x] Add task status updates
+- [x] Add overdue detection
+- [x] Build resource list
+- [x] Build resource form
+- [x] Add resource status updates
+- [x] Build project list
+- [x] Build project detail page
+- [x] Build goal list
+- [x] Build goal detail page
+- [x] Add progress calculations
 
 ## Phase 5: Supabase
 

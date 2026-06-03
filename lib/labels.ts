@@ -2,7 +2,9 @@ import type {
   Area,
   Priority,
   ProjectStatus,
+  ResourceDepth,
   ResourceStatus,
+  ResourceType,
   TaskStatus,
 } from "@/types";
 
@@ -62,6 +64,26 @@ export const RESOURCE_STATUS_LABELS: Record<ResourceStatus, string> = {
   skipped: "Skipped",
 };
 
+export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
+  paper: "Paper",
+  course: "Course",
+  lecture: "Lecture",
+  documentation: "Documentation",
+  book: "Book",
+  github_repo: "GitHub repo",
+  blog: "Blog",
+  benchmark: "Benchmark",
+  codebase: "Codebase",
+  other: "Other",
+};
+
+export const RESOURCE_DEPTH_LABELS: Record<ResourceDepth, string> = {
+  skim: "Skim",
+  medium: "Medium",
+  deep: "Deep",
+  implement: "Implement",
+};
+
 // Soft, dark-mode-first badge tints (translucent bg + readable text).
 export const PRIORITY_CLASSES: Record<Priority, string> = {
   critical: "bg-danger/15 text-danger",
@@ -97,3 +119,119 @@ export const PROJECT_STATUS_CLASSES: Record<ProjectStatus, string> = {
   paused: "bg-warning/15 text-warning",
   archived: "bg-muted text-muted-foreground",
 };
+
+export const RESOURCE_STATUS_CLASSES: Record<ResourceStatus, string> = {
+  to_read: "bg-muted text-muted-foreground",
+  reading: "bg-primary/15 text-primary",
+  skimmed: "bg-sky-500/15 text-sky-300",
+  deep_read: "bg-primary/15 text-primary",
+  summarized: "bg-success/15 text-success",
+  implemented: "bg-success/15 text-success",
+  skipped: "bg-muted text-muted-foreground",
+};
+
+// ---------------------------------------------------------------------------
+// Ordered option lists for filter dropdowns and form selects. Kept here so the
+// union types and their display order live in one place.
+// ---------------------------------------------------------------------------
+
+export const AREAS: Area[] = [
+  "research",
+  "learning",
+  "building",
+  "career",
+  "admin",
+  "health",
+  "personal",
+];
+
+export const PRIORITIES: Priority[] = ["critical", "high", "medium", "low"];
+
+export const TASK_STATUSES: TaskStatus[] = [
+  "not_started",
+  "in_progress",
+  "blocked",
+  "done",
+  "deferred",
+  "skipped",
+];
+
+export const PROJECT_STATUSES: ProjectStatus[] = [
+  "not_started",
+  "active",
+  "blocked",
+  "completed",
+  "paused",
+  "archived",
+];
+
+export const RESOURCE_STATUSES: ResourceStatus[] = [
+  "to_read",
+  "reading",
+  "skimmed",
+  "deep_read",
+  "summarized",
+  "implemented",
+  "skipped",
+];
+
+export const RESOURCE_TYPES: ResourceType[] = [
+  "paper",
+  "course",
+  "lecture",
+  "documentation",
+  "book",
+  "github_repo",
+  "blog",
+  "benchmark",
+  "codebase",
+  "other",
+];
+
+export const RESOURCE_DEPTHS: ResourceDepth[] = [
+  "skim",
+  "medium",
+  "deep",
+  "implement",
+];
+
+// `{ value, label }` option lists for selects and filter dropdowns.
+export interface LabeledOption {
+  value: string;
+  label: string;
+}
+
+export const AREA_OPTIONS: LabeledOption[] = AREAS.map((area) => ({
+  value: area,
+  label: AREA_LABELS[area],
+}));
+
+export const PRIORITY_OPTIONS: LabeledOption[] = PRIORITIES.map((priority) => ({
+  value: priority,
+  label: PRIORITY_LABELS[priority],
+}));
+
+export const TASK_STATUS_OPTIONS: LabeledOption[] = TASK_STATUSES.map((status) => ({
+  value: status,
+  label: TASK_STATUS_LABELS[status],
+}));
+
+export const PROJECT_STATUS_OPTIONS: LabeledOption[] = PROJECT_STATUSES.map((status) => ({
+  value: status,
+  label: PROJECT_STATUS_LABELS[status],
+}));
+
+export const RESOURCE_STATUS_OPTIONS: LabeledOption[] = RESOURCE_STATUSES.map((status) => ({
+  value: status,
+  label: RESOURCE_STATUS_LABELS[status],
+}));
+
+export const RESOURCE_TYPE_OPTIONS: LabeledOption[] = RESOURCE_TYPES.map((type) => ({
+  value: type,
+  label: RESOURCE_TYPE_LABELS[type],
+}));
+
+export const RESOURCE_DEPTH_OPTIONS: LabeledOption[] = RESOURCE_DEPTHS.map((depth) => ({
+  value: depth,
+  label: RESOURCE_DEPTH_LABELS[depth],
+}));

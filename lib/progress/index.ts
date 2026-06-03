@@ -1,4 +1,4 @@
-import type { Area, Project, Sprint, SprintTask, Task } from "@/types";
+import type { Area, Goal, Project, Resource, Sprint, SprintTask, Task } from "@/types";
 import { parseLocalDate } from "@/lib/dates";
 
 export function getTaskProgress(task: Task): number {
@@ -21,6 +21,50 @@ export function calculateProjectProgress(project: Project, tasks: Task[]): numbe
   const total = linkedTasks.reduce((sum, task) => sum + getTaskProgress(task), 0);
 
   return Math.round(total / linkedTasks.length);
+}
+
+/** Projects linked to a goal (in declared order). */
+export function getProjectsForGoal(goal: Goal, projects: Project[]): Project[] {
+  return projects.filter((project) => project.goalId === goal.id);
+}
+
+/** Tasks linked to a project. */
+export function getTasksForProject(project: Project, tasks: Task[]): Task[] {
+  return tasks.filter((task) => task.projectId === project.id);
+}
+
+/** Resources linked to a project. */
+export function getResourcesForProject(
+  project: Project,
+  resources: Resource[],
+): Resource[] {
+  return resources.filter((resource) => resource.projectId === project.id);
+}
+
+/**
+ * Goal progress (derived): average progress of linked non-archived projects.
+ * Archived projects are excluded from the denominator; returns 0 when a goal has
+ * no linked non-archived projects (ARCHITECTURE.md §8).
+ */
+export function calculateGoalProgress(
+  goal: Goal,
+  projects: Project[],
+  tasks: Task[],
+): number {
+  const linkedProjects = getProjectsForGoal(goal, projects).filter(
+    (project) => project.status !== "archived",
+  );
+
+  if (linkedProjects.length === 0) {
+    return 0;
+  }
+
+  const total = linkedProjects.reduce(
+    (sum, project) => sum + calculateProjectProgress(project, tasks),
+    0,
+  );
+
+  return Math.round(total / linkedProjects.length);
 }
 
 export function calculateSprintProgress(sprint: Sprint, sprintTasks: Task[]): number {

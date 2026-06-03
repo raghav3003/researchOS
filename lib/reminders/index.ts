@@ -50,6 +50,24 @@ export function getTasksDueToday(tasks: Task[]): Task[] {
   });
 }
 
+export type TaskDueState = "overdue" | "due_today" | "upcoming" | "none";
+
+/**
+ * Due state for a single task, for badges in list views. Done/skipped tasks and
+ * tasks without a due date return "none".
+ */
+export function getTaskDueState(task: Task): TaskDueState {
+  if (!task.dueDate || isTaskDone(task)) return "none";
+
+  const today = startOfToday();
+  const due = parseLocalDate(task.dueDate);
+  due.setHours(0, 0, 0, 0);
+
+  if (due < today) return "overdue";
+  if (due.getTime() === today.getTime()) return "due_today";
+  return "upcoming";
+}
+
 export function isProjectSlipping(
   project: Project,
   projectProgress: number,
