@@ -124,3 +124,11 @@ export interface Sprint {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Join between a sprint and a task (mirrors the `sprint_tasks` table). */
+export interface SprintTask {
+  id: string;
+  sprintId: string;
+  taskId: string;
+  createdAt: string;
+}
