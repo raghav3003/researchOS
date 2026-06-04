@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FolderKanban, Plus } from "lucide-react";
+import { AlertTriangle, FolderKanban, Plus } from "lucide-react";
 
 import type { Project } from "@/types";
 import { PageHeader } from "@/components/layout/page-header";
@@ -25,7 +25,7 @@ import { isProjectSlipping } from "@/lib/reminders";
 import { useProjects } from "@/lib/store/hooks";
 
 export function ProjectList() {
-  const { projects, goals, tasks, resources, hydrated, deleteProject } = useProjects();
+  const { projects, goals, tasks, resources, hydrated, error, deleteProject } = useProjects();
   const [statusFilter, setStatusFilter] = useState(ALL_FILTER);
   const [priorityFilter, setPriorityFilter] = useState(ALL_FILTER);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -90,11 +90,19 @@ export function ProjectList() {
       {!hydrated ? (
         <LoadingList />
       ) : projects.length === 0 ? (
-        <EmptyState
-          icon={FolderKanban}
-          title="No projects yet"
-          description="Create a project to organize your tasks and resources."
-        />
+        error ? (
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load projects"
+            description={error}
+          />
+        ) : (
+          <EmptyState
+            icon={FolderKanban}
+            title="No projects yet"
+            description="Create a project to organize your tasks and resources."
+          />
+        )
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">

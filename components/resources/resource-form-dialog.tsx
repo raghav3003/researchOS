@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import type { Project, Resource } from "@/types";
 import {
@@ -74,6 +75,7 @@ export function ResourceFormDialog({
   const { addResource, updateResource } = useResources();
   const [form, setForm] = useState<ResourceFormState>(() => initialState(resource));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   // Reset the form when the dialog transitions to open (fresh add or edit).
   const [wasOpen, setWasOpen] = useState(open);
@@ -82,6 +84,7 @@ export function ResourceFormDialog({
     if (open) {
       setForm(initialState(resource));
       setErrors({});
+      setSubmitting(false);
     }
   }
 
@@ -93,7 +96,7 @@ export function ResourceFormDialog({
     ...projects.map((project) => ({ value: project.id, label: project.title })),
   ];
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = resourceFormSchema.safeParse(form);
     if (!result.success) {
@@ -106,12 +109,14 @@ export function ResourceFormDialog({
       return;
     }
 
-    if (resource) {
-      updateResource(resource.id, result.data);
-    } else {
-      addResource(result.data);
-    }
-    onOpenChange(false);
+    setSubmitting(true);
+    const ok = resource
+      ? await updateResource(resource.id, result.data)
+      : await addResource(result.data);
+    setSubmitting(false);
+    // Keep the dialog (and the user's input) open if the write failed; the
+    // error is surfaced by the store's error banner.
+    if (ok) onOpenChange(false);
   }
 
   return (
@@ -232,10 +237,16 @@ export function ResourceFormDialog({
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
             Cancel
           </Button>
-          <Button type="submit" form="resource-form">
+          <Button type="submit" form="resource-form" disabled={submitting}>
+            {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {resource ? "Save changes" : "Create resource"}
           </Button>
         </DialogFooter>

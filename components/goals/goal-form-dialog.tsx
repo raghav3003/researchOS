@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import type { Goal } from "@/types";
 import {
@@ -50,6 +51,7 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
   const { addGoal, updateGoal } = useGoals();
   const [form, setForm] = useState<GoalFormState>(() => initialState(goal));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   // Reset the form when the dialog transitions to open (fresh add or edit).
   const [wasOpen, setWasOpen] = useState(open);
@@ -58,13 +60,14 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
     if (open) {
       setForm(initialState(goal));
       setErrors({});
+      setSubmitting(false);
     }
   }
 
   const set = <K extends keyof GoalFormState>(key: K, value: GoalFormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = goalFormSchema.safeParse(form);
     if (!result.success) {
@@ -77,12 +80,14 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
       return;
     }
 
-    if (goal) {
-      updateGoal(goal.id, result.data);
-    } else {
-      addGoal(result.data);
-    }
-    onOpenChange(false);
+    setSubmitting(true);
+    const ok = goal
+      ? await updateGoal(goal.id, result.data)
+      : await addGoal(result.data);
+    setSubmitting(false);
+    // Keep the dialog (and the user's input) open if the write failed; the
+    // error is surfaced by the store's error banner.
+    if (ok) onOpenChange(false);
   }
 
   return (
@@ -152,10 +157,16 @@ export function GoalFormDialog({ open, onOpenChange, goal }: GoalFormDialogProps
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
             Cancel
           </Button>
-          <Button type="submit" form="goal-form">
+          <Button type="submit" form="goal-form" disabled={submitting}>
+            {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {goal ? "Save changes" : "Create goal"}
           </Button>
         </DialogFooter>

@@ -1,4 +1,4 @@
-/** Calm skeleton shown while the local store hydrates from localStorage. */
+/** Calm skeleton shown while the store hydrates from Supabase. */
 export function LoadingList({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-live="polite">

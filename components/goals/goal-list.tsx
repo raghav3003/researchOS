@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Target } from "lucide-react";
+import { AlertTriangle, Plus, Target } from "lucide-react";
 
 import type { Goal } from "@/types";
 import { PageHeader } from "@/components/layout/page-header";
@@ -15,7 +15,7 @@ import { calculateGoalProgress, getProjectsForGoal } from "@/lib/progress";
 import { useGoals } from "@/lib/store/hooks";
 
 export function GoalList() {
-  const { goals, projects, tasks, hydrated, deleteGoal } = useGoals();
+  const { goals, projects, tasks, hydrated, error, deleteGoal } = useGoals();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Goal | undefined>(undefined);
 
@@ -64,11 +64,19 @@ export function GoalList() {
       {!hydrated ? (
         <LoadingList />
       ) : goals.length === 0 ? (
-        <EmptyState
-          icon={Target}
-          title="No goals yet"
-          description="Set a goal to give your projects direction."
-        />
+        error ? (
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load goals"
+            description={error}
+          />
+        ) : (
+          <EmptyState
+            icon={Target}
+            title="No goals yet"
+            description="Set a goal to give your projects direction."
+          />
+        )
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {cards.map((card) => (

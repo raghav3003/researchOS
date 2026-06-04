@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ListChecks, Plus } from "lucide-react";
+import { AlertTriangle, ListChecks, Plus } from "lucide-react";
 
 import type { Task } from "@/types";
 import { PageHeader } from "@/components/layout/page-header";
@@ -34,7 +34,7 @@ function sortTasks(a: Task, b: Task): number {
 }
 
 export function TaskList() {
-  const { tasks, projects, hydrated } = useTasks();
+  const { tasks, projects, hydrated, error } = useTasks();
   const [filters, setFilters] = useState<TaskFilterValues>(DEFAULT_TASK_FILTERS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
@@ -102,11 +102,19 @@ export function TaskList() {
       {!hydrated ? (
         <LoadingList />
       ) : tasks.length === 0 ? (
-        <EmptyState
-          icon={ListChecks}
-          title="No tasks yet"
-          description="Create your first task to start building momentum."
-        />
+        error ? (
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load tasks"
+            description={error}
+          />
+        ) : (
+          <EmptyState
+            icon={ListChecks}
+            title="No tasks yet"
+            description="Create your first task to start building momentum."
+          />
+        )
       ) : (
         <>
           <TaskFilters values={filters} onChange={setFilters} />

@@ -183,23 +183,26 @@ export interface StoreContextValue extends StoreData {
   /** Last load/mutation error message, or null. */
   error: string | null;
 
-  addTask: (values: TaskFormValues) => Promise<void>;
-  updateTask: (id: string, values: TaskFormValues) => Promise<void>;
-  deleteTask: (id: string) => Promise<void>;
-  setTaskStatus: (id: string, status: TaskStatus) => Promise<void>;
+  // Mutations resolve to `true` on success and `false` when the write failed
+  // (the error is also surfaced via `error`). Callers can keep a dialog open or
+  // avoid optimistic UI when a write fails.
+  addTask: (values: TaskFormValues) => Promise<boolean>;
+  updateTask: (id: string, values: TaskFormValues) => Promise<boolean>;
+  deleteTask: (id: string) => Promise<boolean>;
+  setTaskStatus: (id: string, status: TaskStatus) => Promise<boolean>;
 
-  addResource: (values: ResourceFormValues) => Promise<void>;
-  updateResource: (id: string, values: ResourceFormValues) => Promise<void>;
-  deleteResource: (id: string) => Promise<void>;
-  setResourceStatus: (id: string, status: ResourceStatus) => Promise<void>;
+  addResource: (values: ResourceFormValues) => Promise<boolean>;
+  updateResource: (id: string, values: ResourceFormValues) => Promise<boolean>;
+  deleteResource: (id: string) => Promise<boolean>;
+  setResourceStatus: (id: string, status: ResourceStatus) => Promise<boolean>;
 
-  addProject: (values: ProjectFormValues) => Promise<void>;
-  updateProject: (id: string, values: ProjectFormValues) => Promise<void>;
-  deleteProject: (id: string) => Promise<void>;
+  addProject: (values: ProjectFormValues) => Promise<boolean>;
+  updateProject: (id: string, values: ProjectFormValues) => Promise<boolean>;
+  deleteProject: (id: string) => Promise<boolean>;
 
-  addGoal: (values: GoalFormValues) => Promise<void>;
-  updateGoal: (id: string, values: GoalFormValues) => Promise<void>;
-  deleteGoal: (id: string) => Promise<void>;
+  addGoal: (values: GoalFormValues) => Promise<boolean>;
+  updateGoal: (id: string, values: GoalFormValues) => Promise<boolean>;
+  deleteGoal: (id: string) => Promise<boolean>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -234,13 +237,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  /** Run a mutation, capturing any error into state and re-throwing-free. */
-  const run = useCallback(async (fn: () => Promise<void>) => {
+  /**
+   * Run a mutation, capturing any error into state (never throws). Resolves to
+   * `true` when the mutation succeeded and `false` when it failed, so callers
+   * can decide whether to close a dialog or apply optimistic UI.
+   */
+  const run = useCallback(async (fn: () => Promise<void>): Promise<boolean> => {
     try {
       setError(null);
       await fn();
+      return true;
     } catch (caught) {
       setError(messageFrom(caught));
+      return false;
     }
   }, []);
 

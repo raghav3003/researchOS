@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, Plus } from "lucide-react";
+import { AlertTriangle, BookOpen, Plus } from "lucide-react";
 
 import type { Resource } from "@/types";
 import { PageHeader } from "@/components/layout/page-header";
@@ -27,7 +27,7 @@ function sortResources(a: Resource, b: Resource): number {
 }
 
 export function ResourceList() {
-  const { resources, projects, hydrated } = useResources();
+  const { resources, projects, hydrated, error } = useResources();
   const [filters, setFilters] = useState<ResourceFilterValues>(DEFAULT_RESOURCE_FILTERS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Resource | undefined>(undefined);
@@ -96,11 +96,19 @@ export function ResourceList() {
       {!hydrated ? (
         <LoadingList />
       ) : resources.length === 0 ? (
-        <EmptyState
-          icon={BookOpen}
-          title="No resources yet"
-          description="Add a paper or course to start your reading queue."
-        />
+        error ? (
+          <EmptyState
+            icon={AlertTriangle}
+            title="Couldn't load resources"
+            description={error}
+          />
+        ) : (
+          <EmptyState
+            icon={BookOpen}
+            title="No resources yet"
+            description="Add a paper or course to start your reading queue."
+          />
+        )
       ) : (
         <>
           <ResourceFilters values={filters} onChange={setFilters} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import type { Project, Task } from "@/types";
 import {
@@ -64,6 +65,7 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
   const { addTask, updateTask } = useTasks();
   const [form, setForm] = useState<TaskFormState>(() => initialState(task));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   // Reset the form when the dialog transitions to open (fresh add or edit).
   const [wasOpen, setWasOpen] = useState(open);
@@ -72,6 +74,7 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
     if (open) {
       setForm(initialState(task));
       setErrors({});
+      setSubmitting(false);
     }
   }
 
@@ -83,7 +86,7 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
     ...projects.map((project) => ({ value: project.id, label: project.title })),
   ];
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = taskFormSchema.safeParse(form);
     if (!result.success) {
@@ -96,12 +99,14 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
       return;
     }
 
-    if (task) {
-      updateTask(task.id, result.data);
-    } else {
-      addTask(result.data);
-    }
-    onOpenChange(false);
+    setSubmitting(true);
+    const ok = task
+      ? await updateTask(task.id, result.data)
+      : await addTask(result.data);
+    setSubmitting(false);
+    // Keep the dialog (and the user's input) open if the write failed; the
+    // error is surfaced by the store's error banner.
+    if (ok) onOpenChange(false);
   }
 
   return (
@@ -205,10 +210,16 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
             Cancel
           </Button>
-          <Button type="submit" form="task-form">
+          <Button type="submit" form="task-form" disabled={submitting}>
+            {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {task ? "Save changes" : "Create task"}
           </Button>
         </DialogFooter>

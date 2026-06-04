@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import type { Goal, Project } from "@/types";
 import {
@@ -55,6 +56,7 @@ export function ProjectFormDialog({ open, onOpenChange, project, goals }: Projec
   const { addProject, updateProject } = useProjects();
   const [form, setForm] = useState<ProjectFormState>(() => initialState(project));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   // Reset the form when the dialog transitions to open (fresh add or edit).
   const [wasOpen, setWasOpen] = useState(open);
@@ -63,6 +65,7 @@ export function ProjectFormDialog({ open, onOpenChange, project, goals }: Projec
     if (open) {
       setForm(initialState(project));
       setErrors({});
+      setSubmitting(false);
     }
   }
 
@@ -74,7 +77,7 @@ export function ProjectFormDialog({ open, onOpenChange, project, goals }: Projec
     ...goals.map((goal) => ({ value: goal.id, label: goal.title })),
   ];
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = projectFormSchema.safeParse(form);
     if (!result.success) {
@@ -87,12 +90,14 @@ export function ProjectFormDialog({ open, onOpenChange, project, goals }: Projec
       return;
     }
 
-    if (project) {
-      updateProject(project.id, result.data);
-    } else {
-      addProject(result.data);
-    }
-    onOpenChange(false);
+    setSubmitting(true);
+    const ok = project
+      ? await updateProject(project.id, result.data)
+      : await addProject(result.data);
+    setSubmitting(false);
+    // Keep the dialog (and the user's input) open if the write failed; the
+    // error is surfaced by the store's error banner.
+    if (ok) onOpenChange(false);
   }
 
   return (
@@ -179,10 +184,16 @@ export function ProjectFormDialog({ open, onOpenChange, project, goals }: Projec
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
             Cancel
           </Button>
-          <Button type="submit" form="project-form">
+          <Button type="submit" form="project-form" disabled={submitting}>
+            {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {project ? "Save changes" : "Create project"}
           </Button>
         </DialogFooter>
