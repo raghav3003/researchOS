@@ -14,6 +14,8 @@ import type {
   Project,
   Resource,
   ResourceStatus,
+  Sprint,
+  SprintTask,
   Task,
   TaskStatus,
 } from "@/types";
@@ -21,8 +23,10 @@ import type {
   GoalFormValues,
   ProjectFormValues,
   ResourceFormValues,
+  SprintFormValues,
   TaskFormValues,
 } from "@/lib/validators";
+import { deferTaskDate } from "@/lib/reminders";
 import {
   createGoal as dbCreateGoal,
   deleteGoal as dbDeleteGoal,
@@ -51,6 +55,16 @@ import {
   updateResource as dbUpdateResource,
   type ResourceWrite,
 } from "@/lib/db/resources";
+import {
+  addTaskToSprint as dbAddTaskToSprint,
+  createSprint as dbCreateSprint,
+  deleteSprint as dbDeleteSprint,
+  listSprints,
+  listSprintTasks,
+  removeTaskFromSprint as dbRemoveTaskFromSprint,
+  updateSprint as dbUpdateSprint,
+  type SprintWrite,
+} from "@/lib/db/sprints";
 
 // ---------------------------------------------------------------------------
 // Small pure helpers
@@ -162,6 +176,16 @@ function goalWrite(values: GoalFormValues): GoalWrite {
   };
 }
 
+function sprintWrite(values: SprintFormValues): SprintWrite {
+  return {
+    title: values.title,
+    startDate: values.startDate,
+    endDate: values.endDate,
+    theme: values.theme,
+    objective: values.objective,
+  };
+}
+
 function messageFrom(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
@@ -175,6 +199,8 @@ interface StoreData {
   projects: Project[];
   tasks: Task[];
   resources: Resource[];
+  sprints: Sprint[];
+  sprintTasks: SprintTask[];
 }
 
 export interface StoreContextValue extends StoreData {
@@ -190,6 +216,8 @@ export interface StoreContextValue extends StoreData {
   updateTask: (id: string, values: TaskFormValues) => Promise<boolean>;
   deleteTask: (id: string) => Promise<boolean>;
   setTaskStatus: (id: string, status: TaskStatus) => Promise<boolean>;
+  /** Push a task's due date out by `days` (reminder "defer" quick action). */
+  deferTask: (id: string, days: number) => Promise<boolean>;
 
   addResource: (values: ResourceFormValues) => Promise<boolean>;
   updateResource: (id: string, values: ResourceFormValues) => Promise<boolean>;
@@ -203,11 +231,25 @@ export interface StoreContextValue extends StoreData {
   addGoal: (values: GoalFormValues) => Promise<boolean>;
   updateGoal: (id: string, values: GoalFormValues) => Promise<boolean>;
   deleteGoal: (id: string) => Promise<boolean>;
+
+  addSprint: (values: SprintFormValues) => Promise<boolean>;
+  updateSprint: (id: string, values: SprintFormValues) => Promise<boolean>;
+  deleteSprint: (id: string) => Promise<boolean>;
+  updateSprintRetrospective: (id: string, retrospective: string) => Promise<boolean>;
+  addTaskToSprint: (sprintId: string, taskId: string) => Promise<boolean>;
+  removeTaskFromSprint: (sprintId: string, taskId: string) => Promise<boolean>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const EMPTY: StoreData = { goals: [], projects: [], tasks: [], resources: [] };
+const EMPTY: StoreData = {
+  goals: [],
+  projects: [],
+  tasks: [],
+  resources: [],
+  sprints: [],
+  sprintTasks: [],
+};
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<StoreData>(EMPTY);
@@ -218,13 +260,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     async function load() {
       try {
-        const [goals, projects, tasks, resources] = await Promise.all([
-          listGoals(),
-          listProjects(),
-          listTasks(),
-          listResources(),
-        ]);
-        if (!cancelled) setData({ goals, projects, tasks, resources });
+        const [goals, projects, tasks, resources, sprints, sprintTasks] =
+          await Promise.all([
+            listGoals(),
+            listProjects(),
+            listTasks(),
+            listResources(),
+            listSprints(),
+            listSprintTasks(),
+          ]);
+        if (!cancelled)
+          setData({ goals, projects, tasks, resources, sprints, sprintTasks });
       } catch (caught) {
         if (!cancelled) setError(messageFrom(caught));
       } finally {
@@ -294,6 +340,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           status,
           progress: resolveTaskProgress(status, base?.progress),
           completedAt: status === "done" ? base?.completedAt ?? nowIso() : undefined,
+        });
+        setData((prev) => ({
+          ...prev,
+          tasks: prev.tasks.map((existing) => (existing.id === id ? task : existing)),
+        }));
+      }),
+    [run, data.tasks],
+  );
+
+  const deferTask = useCallback(
+    (id: string, days: number) =>
+      run(async () => {
+        const base = data.tasks.find((task) => task.id === id);
+        const task = await dbUpdateTask(id, {
+          dueDate: deferTaskDate(base?.dueDate, days),
         });
         setData((prev) => ({
           ...prev,
@@ -437,6 +498,79 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [run],
   );
 
+  // -- Sprints --------------------------------------------------------------
+
+  const addSprint = useCallback(
+    (values: SprintFormValues) =>
+      run(async () => {
+        const sprint = await dbCreateSprint(sprintWrite(values));
+        setData((prev) => ({ ...prev, sprints: [sprint, ...prev.sprints] }));
+      }),
+    [run],
+  );
+
+  const updateSprint = useCallback(
+    (id: string, values: SprintFormValues) =>
+      run(async () => {
+        const sprint = await dbUpdateSprint(id, sprintWrite(values));
+        setData((prev) => ({
+          ...prev,
+          sprints: prev.sprints.map((existing) => (existing.id === id ? sprint : existing)),
+        }));
+      }),
+    [run],
+  );
+
+  // Deleting a sprint removes its task links too (DB cascade); the underlying
+  // tasks are untouched.
+  const deleteSprint = useCallback(
+    (id: string) =>
+      run(async () => {
+        await dbDeleteSprint(id);
+        setData((prev) => ({
+          ...prev,
+          sprints: prev.sprints.filter((sprint) => sprint.id !== id),
+          sprintTasks: prev.sprintTasks.filter((link) => link.sprintId !== id),
+        }));
+      }),
+    [run],
+  );
+
+  const updateSprintRetrospective = useCallback(
+    (id: string, retrospective: string) =>
+      run(async () => {
+        const sprint = await dbUpdateSprint(id, { retrospective });
+        setData((prev) => ({
+          ...prev,
+          sprints: prev.sprints.map((existing) => (existing.id === id ? sprint : existing)),
+        }));
+      }),
+    [run],
+  );
+
+  const addTaskToSprint = useCallback(
+    (sprintId: string, taskId: string) =>
+      run(async () => {
+        const link = await dbAddTaskToSprint(sprintId, taskId);
+        setData((prev) => ({ ...prev, sprintTasks: [...prev.sprintTasks, link] }));
+      }),
+    [run],
+  );
+
+  const removeTaskFromSprint = useCallback(
+    (sprintId: string, taskId: string) =>
+      run(async () => {
+        await dbRemoveTaskFromSprint(sprintId, taskId);
+        setData((prev) => ({
+          ...prev,
+          sprintTasks: prev.sprintTasks.filter(
+            (link) => !(link.sprintId === sprintId && link.taskId === taskId),
+          ),
+        }));
+      }),
+    [run],
+  );
+
   const value = useMemo<StoreContextValue>(
     () => ({
       ...data,
@@ -446,6 +580,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateTask,
       deleteTask,
       setTaskStatus,
+      deferTask,
       addResource,
       updateResource,
       deleteResource,
@@ -456,6 +591,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addGoal,
       updateGoal,
       deleteGoal,
+      addSprint,
+      updateSprint,
+      deleteSprint,
+      updateSprintRetrospective,
+      addTaskToSprint,
+      removeTaskFromSprint,
     }),
     [
       data,
@@ -465,6 +606,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateTask,
       deleteTask,
       setTaskStatus,
+      deferTask,
       addResource,
       updateResource,
       deleteResource,
@@ -475,6 +617,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addGoal,
       updateGoal,
       deleteGoal,
+      addSprint,
+      updateSprint,
+      deleteSprint,
+      updateSprintRetrospective,
+      addTaskToSprint,
+      removeTaskFromSprint,
     ],
   );
 

@@ -2,8 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Supabase setup (Phase 5)
 
-As of Phase 5, Supabase is the source of truth for tasks, resources, projects,
-and goals (the dashboard still uses static mock data).
+Supabase is the source of truth for tasks, resources, projects, goals, and
+sprints. The dashboard and the derived reminder center read live Supabase data.
 
 1. Create a Supabase project at [supabase.com](https://supabase.com).
 2. Copy `.env.example` to `.env.local` and fill in:

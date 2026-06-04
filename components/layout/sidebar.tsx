@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   BookOpen,
   CalendarRange,
   FolderKanban,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: "/tasks", label: "Tasks", icon: ListChecks },
   { href: "/resources", label: "Resources", icon: BookOpen },
   { href: "/sprints", label: "Sprints", icon: CalendarRange },
+  { href: "/reminders", label: "Reminders", icon: Bell },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;

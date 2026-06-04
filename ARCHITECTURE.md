@@ -62,6 +62,7 @@ app/
   tasks/
   resources/
   sprints/
+  reminders/
   analytics/
   settings/
   login/
@@ -254,9 +255,20 @@ In-app reminders include:
 
 - overdue tasks
 - tasks due today
-- upcoming deadlines
+- upcoming tasks (next 7 days)
 - slipping projects
+- upcoming project deadlines (next 14 days)
 - weekly review reminder
+
+As of Phase 6, `lib/reminders/` exposes the derived selectors
+(`getOverdueTasks`, `getTasksDueToday`, `getUpcomingTasks`,
+`getSlippingProjects`, `getUpcomingProjectDeadlines`, and the `getReminderSummary`
+aggregate) plus a pure `deferTaskDate` helper used by the defer quick action.
+The dashboard's `ReminderCenter` card stays summary-first (top reminders + a
+"Review all reminders" link); the full, actionable surface lives on the
+`/reminders` page (mark done / in progress, defer 1 or 3 days, open linked
+project). Reminders are recomputed from live data on every render and never
+persisted (`reminder_logs` remains deferred).
 
 Email reminders will be added later. Future reminder fields may include `reminder_time`, `reminder_channel`, and `reminder_enabled`.
 
@@ -300,11 +312,15 @@ Route protection uses **Next.js 16 Proxy** (the renamed Middleware). The root
 - redirects authenticated users away from `/login` to `/dashboard`.
 
 Protected routes: `/dashboard`, `/tasks`, `/resources`, `/projects`, `/goals`,
-`/sprints`, `/analytics`, `/settings`. Public route: `/login`.
+`/sprints`, `/reminders`, `/analytics`, `/settings`. Public route: `/login`.
 
 The Supabase-backed client store lives in `lib/store/` (`StoreProvider` +
-hooks); it loads data through `lib/db/` and holds it in React state for the core
-modules. The dashboard still reads mock data (`lib/mock/`) and was not migrated.
+hooks); it loads data through `lib/db/` and holds it in React state for every
+module. As of Phase 5.6 the dashboard reads the live store, and as of Phase 6
+the store also loads sprints + sprint_tasks (`lib/db/sprints.ts`) and exposes
+sprint CRUD, sprint-task assignment, retrospective, and a task `deferTask`
+action. The `/sprints` and `/reminders` pages live under the same `(modules)`
+layout that provides the `StoreProvider`.
 
 Supported auth methods:
 

@@ -25,7 +25,7 @@ export interface TaskWrite {
   completedAt?: string;
 }
 
-function toTask(row: TaskRow): Task {
+export function toTask(row: TaskRow): Task {
   return {
     id: row.id,
     projectId: row.project_id ?? undefined,

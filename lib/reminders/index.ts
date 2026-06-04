@@ -1,4 +1,5 @@
 import type { Priority, Project, Task } from "@/types";
+import { calculateProjectProgress } from "@/lib/progress";
 import { parseLocalDate } from "@/lib/dates";
 import { PRIORITY_RANK } from "@/lib/labels";
 
@@ -50,6 +51,19 @@ export function getTasksDueToday(tasks: Task[]): Task[] {
   });
 }
 
+/**
+ * Open tasks due within the next `withinDays` days (default 7), excluding
+ * overdue and due-today tasks (those surface in their own sections). Done and
+ * skipped tasks are excluded. (`daysFromToday` is hoisted from below.)
+ */
+export function getUpcomingTasks(tasks: Task[], withinDays = 7): Task[] {
+  return tasks.filter((task) => {
+    if (!task.dueDate || isTaskDone(task)) return false;
+    const days = daysFromToday(task.dueDate);
+    return days > 0 && days <= withinDays;
+  });
+}
+
 export type TaskDueState = "overdue" | "due_today" | "upcoming" | "none";
 
 /**
@@ -66,6 +80,24 @@ export function getTaskDueState(task: Task): TaskDueState {
   if (due < today) return "overdue";
   if (due.getTime() === today.getTime()) return "due_today";
   return "upcoming";
+}
+
+/**
+ * New due date (date-only `YYYY-MM-DD`) for a "defer by N days" quick action.
+ * Bases the shift on the later of today and the current due date, so deferring
+ * an overdue task always pushes it into the future (e.g. defer-by-1 lands on
+ * tomorrow at the earliest).
+ */
+export function deferTaskDate(currentDueDate: string | undefined, days: number): string {
+  const today = startOfToday();
+  let base = today;
+  if (currentDueDate) {
+    const due = parseLocalDate(currentDueDate);
+    due.setHours(0, 0, 0, 0);
+    if (due.getTime() > today.getTime()) base = due;
+  }
+  base.setDate(base.getDate() + days);
+  return toDateOnlyString(base);
 }
 
 export function isProjectSlipping(
@@ -199,6 +231,82 @@ export function getUpcomingDeadlines(
   }
 
   return items.sort((a, b) => a.daysUntil - b.daysUntil);
+}
+
+/**
+ * Projects whose deadline falls within the next `withinDays` days (default 14),
+ * excluding completed/archived projects. Includes deadlines that land today.
+ * Sorted soonest first.
+ */
+export function getUpcomingProjectDeadlines(
+  projects: Project[],
+  withinDays = 14,
+): Project[] {
+  return projects
+    .filter((project) => {
+      if (!project.deadline) return false;
+      if (project.status === "completed" || project.status === "archived") return false;
+      const days = daysFromToday(project.deadline);
+      return days >= 0 && days <= withinDays;
+    })
+    .sort((a, b) => daysFromToday(a.deadline ?? "") - daysFromToday(b.deadline ?? ""));
+}
+
+/**
+ * Projects that are behind their expected pace (see ARCHITECTURE.md §9):
+ * a deadline, at least one linked non-skipped task, and
+ * expected − actual progress greater than the buffer.
+ */
+export function getSlippingProjects(
+  projects: Project[],
+  tasks: Task[],
+  buffer = DEFAULT_SLIPPING_BUFFER_PERCENT,
+): Project[] {
+  return projects.filter((project) => {
+    const linkedCount = tasks.filter(
+      (task) => task.projectId === project.id && task.status !== "skipped",
+    ).length;
+    const progress = calculateProjectProgress(project, tasks);
+    return isProjectSlipping(project, progress, linkedCount, buffer);
+  });
+}
+
+/** Everything the reminder center derives from the current task/project data. */
+export interface ReminderSummary {
+  overdueTasks: Task[];
+  dueTodayTasks: Task[];
+  upcomingTasks: Task[];
+  slippingProjects: Project[];
+  upcomingProjectDeadlines: Project[];
+  /** Total count across all five reminder groups. */
+  totalCount: number;
+}
+
+/** Aggregate the five derived reminder groups for the reminders surface. */
+export function getReminderSummary(
+  tasks: Task[],
+  projects: Project[],
+  buffer = DEFAULT_SLIPPING_BUFFER_PERCENT,
+): ReminderSummary {
+  const overdueTasks = getOverdueTasks(tasks);
+  const dueTodayTasks = getTasksDueToday(tasks);
+  const upcomingTasks = getUpcomingTasks(tasks);
+  const slippingProjects = getSlippingProjects(projects, tasks, buffer);
+  const upcomingProjectDeadlines = getUpcomingProjectDeadlines(projects);
+
+  return {
+    overdueTasks,
+    dueTodayTasks,
+    upcomingTasks,
+    slippingProjects,
+    upcomingProjectDeadlines,
+    totalCount:
+      overdueTasks.length +
+      dueTodayTasks.length +
+      upcomingTasks.length +
+      slippingProjects.length +
+      upcomingProjectDeadlines.length,
+  };
 }
 
 export type ReminderSeverity = "danger" | "warning" | "info";

@@ -9,8 +9,14 @@ resources, projects, goals). The concrete schema, Row-Level Security policies,
 and `updated_at` triggers live in
 `supabase/migrations/001_initial_schema.sql`. Apply that file manually in the
 Supabase SQL Editor (Dashboard → SQL Editor → New query → paste → Run) unless
-the Supabase CLI is configured. The dashboard still renders static mock data and
-was not migrated in Phase 5.
+the Supabase CLI is configured.
+
+As of Phase 6, the `sprints` and `sprint_tasks` tables (already present in the
+`001` migration) are wired up through `lib/db/sprints.ts` and the client store;
+the `/sprints` page and the derived `/reminders` center read live Supabase data.
+**No new migration was needed for Phase 6** — the sprint schema and RLS policies
+were defined in `001_initial_schema.sql`. Reminders are derived at render time
+and are not persisted.
 
 All user-owned tables must include:
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
+
+import { getCurrentSprint } from "@/lib/progress";
 import { useStoreContext } from "./store-context";
 
 /** Full store access — relationships span entities, so each hook also exposes
@@ -63,4 +66,49 @@ export function useGoals() {
     updateGoal: store.updateGoal,
     deleteGoal: store.deleteGoal,
   };
+}
+
+export function useSprints() {
+  const store = useStoreContext();
+  return {
+    sprints: store.sprints,
+    sprintTasks: store.sprintTasks,
+    tasks: store.tasks,
+    projects: store.projects,
+    hydrated: store.hydrated,
+    error: store.error,
+    setTaskStatus: store.setTaskStatus,
+    addSprint: store.addSprint,
+    updateSprint: store.updateSprint,
+    deleteSprint: store.deleteSprint,
+    updateSprintRetrospective: store.updateSprintRetrospective,
+    addTaskToSprint: store.addTaskToSprint,
+    removeTaskFromSprint: store.removeTaskFromSprint,
+  };
+}
+
+export function useReminders() {
+  const store = useStoreContext();
+  return {
+    tasks: store.tasks,
+    projects: store.projects,
+    hydrated: store.hydrated,
+    error: store.error,
+    setTaskStatus: store.setTaskStatus,
+    deferTask: store.deferTask,
+  };
+}
+
+/** Ids of tasks linked to the current (today's) sprint, for list badges. */
+export function useCurrentSprintTaskIds(): Set<string> {
+  const store = useStoreContext();
+  return useMemo(() => {
+    const current = getCurrentSprint(store.sprints);
+    if (!current) return new Set<string>();
+    return new Set(
+      store.sprintTasks
+        .filter((link) => link.sprintId === current.id)
+        .map((link) => link.taskId),
+    );
+  }, [store.sprints, store.sprintTasks]);
 }

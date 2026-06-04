@@ -132,7 +132,25 @@ export const goalFormSchema = z.object({
   successMetric: optionalText,
 });
 
+/** Required date-only field (sprint start/end are NOT NULL in the schema). */
+const requiredDate = z.string().trim().min(1, "Date is required");
+
+export const sprintFormSchema = z
+  .object({
+    title: requiredText,
+    startDate: requiredDate,
+    endDate: requiredDate,
+    theme: optionalText,
+    objective: optionalText,
+  })
+  // Date-only strings (YYYY-MM-DD) compare correctly lexicographically.
+  .refine((values) => values.endDate >= values.startDate, {
+    message: "End date must be on or after the start date",
+    path: ["endDate"],
+  });
+
 export type TaskFormValues = z.infer<typeof taskFormSchema>;
 export type ProjectFormValues = z.infer<typeof projectFormSchema>;
 export type ResourceFormValues = z.infer<typeof resourceFormSchema>;
 export type GoalFormValues = z.infer<typeof goalFormSchema>;
+export type SprintFormValues = z.infer<typeof sprintFormSchema>;

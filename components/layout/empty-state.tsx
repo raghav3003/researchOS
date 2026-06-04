@@ -7,10 +7,18 @@ interface EmptyStateProps {
   title: string;
   description?: string;
   className?: string;
+  /** Optional action (e.g. a button), rendered below the description. */
+  children?: React.ReactNode;
 }
 
 /** Calm, centered placeholder shown when a card has nothing to display. */
-export function EmptyState({ icon: Icon, title, description, className }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  className,
+  children,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -27,6 +35,7 @@ export function EmptyState({ icon: Icon, title, description, className }: EmptyS
       {description ? (
         <p className="max-w-xs text-xs text-muted-foreground">{description}</p>
       ) : null}
+      {children}
     </div>
   );
 }

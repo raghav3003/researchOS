@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { AlertTriangle } from "lucide-react";
 
-import type { Sprint, SprintTask } from "@/types";
 import { buildDashboardViewModel } from "@/lib/dashboard";
 import { useResearchStore } from "@/lib/store/hooks";
 import { ActiveProjectsCard } from "@/components/dashboard/active-projects-card";
@@ -16,12 +15,6 @@ import { ReminderCenter } from "@/components/dashboard/reminder-center";
 import { SprintProgressCard } from "@/components/dashboard/sprint-progress-card";
 import { TodaysTasksCard } from "@/components/dashboard/todays-tasks-card";
 import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
-
-// Sprints land in Phase 6. Until the sprint schema and store wiring exist, the
-// dashboard composes its view model with no sprints, so the weekly sprint card
-// renders its built-in "plan a sprint" placeholder.
-const NO_SPRINTS: Sprint[] = [];
-const NO_SPRINT_TASKS: SprintTask[] = [];
 
 const PAGE_CLASS =
   "mx-auto max-w-6xl space-y-6 p-4 duration-500 animate-in fade-in sm:p-6 lg:p-8";
@@ -68,7 +61,8 @@ function DashboardSkeleton() {
  * lib/dashboard and this component only handles loading/error/render states.
  */
 export function DashboardView() {
-  const { tasks, projects, resources, hydrated, error } = useResearchStore();
+  const { tasks, projects, resources, sprints, sprintTasks, hydrated, error } =
+    useResearchStore();
 
   const view = useMemo(
     () =>
@@ -76,10 +70,10 @@ export function DashboardView() {
         tasks,
         projects,
         resources,
-        sprints: NO_SPRINTS,
-        sprintTasks: NO_SPRINT_TASKS,
+        sprints,
+        sprintTasks,
       }),
-    [tasks, projects, resources],
+    [tasks, projects, resources, sprints, sprintTasks],
   );
 
   if (!hydrated) {

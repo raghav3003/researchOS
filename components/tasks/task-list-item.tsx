@@ -1,9 +1,10 @@
 "use client";
 
-import { Clock, Pencil, Trash2 } from "lucide-react";
+import { CalendarRange, Clock, Pencil, Trash2 } from "lucide-react";
 
 import type { Task } from "@/types";
 import { AreaBadge, PriorityBadge } from "@/components/dashboard/badges";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -16,13 +17,15 @@ import {
 import { TASK_STATUS_OPTIONS } from "@/lib/labels";
 import { formatDueLabel } from "@/lib/dates";
 import { getTaskDueState } from "@/lib/reminders";
-import { useTasks } from "@/lib/store/hooks";
+import { useCurrentSprintTaskIds, useTasks } from "@/lib/store/hooks";
 import { cn } from "@/lib/utils";
 
 export function TaskListItem({ task, onEdit }: { task: Task; onEdit: (task: Task) => void }) {
   const { setTaskStatus, deleteTask } = useTasks();
+  const currentSprintTaskIds = useCurrentSprintTaskIds();
   const dueState = getTaskDueState(task);
   const isDone = task.status === "done";
+  const inCurrentSprint = currentSprintTaskIds.has(task.id);
 
   function handleDelete() {
     if (window.confirm(`Delete "${task.title}"?`)) {
@@ -53,6 +56,15 @@ export function TaskListItem({ task, onEdit }: { task: Task; onEdit: (task: Task
         <div className="flex flex-wrap items-center gap-1.5">
           <PriorityBadge priority={task.priority} />
           <AreaBadge area={task.area} />
+          {inCurrentSprint ? (
+            <Badge
+              variant="secondary"
+              className="border-transparent bg-primary/15 text-primary"
+            >
+              <CalendarRange className="size-3" aria-hidden />
+              Sprint
+            </Badge>
+          ) : null}
           {dueState !== "none" && task.dueDate ? (
             <span
               className={cn(

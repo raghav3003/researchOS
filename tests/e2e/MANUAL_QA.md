@@ -66,6 +66,38 @@ enforced, or to validate against a fresh Supabase project.
 
 - [ ] Data created by user A is not visible when signed in as user B.
 
+## Sprints (Phase 6)
+
+- [ ] `/sprints` loads with the "Sprints" heading and a "New sprint" button.
+- [ ] "New sprint" → fill a title → "Create sprint" adds it; it defaults to a
+      one-week window starting today and is auto-selected in the detail panel.
+- [ ] The left panel groups sprints into Current / Upcoming / Past with a
+      progress preview on each card; clicking a card selects it.
+- [ ] Editing a sprint (pencil) updates its title/dates/theme/objective.
+- [ ] "Assign tasks" → checking a task adds it to the sprint and it appears in
+      the detail panel; unchecking (or the row's ✕) removes it.
+- [ ] Marking a linked task done raises the sprint progress; skipped tasks are
+      excluded from the denominator; progress is `done / non-skipped * 100`.
+- [ ] Editing + saving the retrospective persists across reload.
+- [ ] Deleting a sprint removes it but leaves the underlying tasks intact.
+- [ ] Tasks in the current sprint show a "Sprint" badge on `/tasks`.
+
+## Reminders (Phase 6)
+
+- [ ] `/reminders` loads with the "Reminders" heading.
+- [ ] A task due in the past appears under **Overdue**; due today under **Due
+      today**; due within 7 days under **Upcoming**.
+- [ ] A project with a deadline and at least one linked non-skipped task that is
+      behind pace appears under **Slipping projects**.
+- [ ] A non-completed/archived project with a deadline in the next 14 days
+      appears under **Upcoming project deadlines**.
+- [ ] Row actions work and persist across reload: mark done, mark in progress,
+      defer 1 day, defer 3 days, and "Open project".
+- [ ] When nothing needs attention, the page shows the "You're all clear" state.
+- [ ] The dashboard reminder card shows the top reminders + a "Review all
+      reminders" link to `/reminders`; the dashboard weekly-sprint card shows the
+      current sprint's progress and "up next" tasks.
+
 ---
 
 ## Running the authenticated suite

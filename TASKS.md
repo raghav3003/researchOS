@@ -2,13 +2,20 @@
 
 ## Current Status
 
-Current phase: Phase 5 — Supabase auth and CRUD.
+Current phase: Phase 6 — Reminders and Weekly Sprints.
 
-Supabase is now the source of truth for the core modules (tasks, resources,
-projects, goals). Email/password auth, Postgres tables with Row-Level Security,
-a database access layer (`lib/db/`), and Supabase client utilities
-(`lib/supabase/`) are in place. localStorage is no longer the source of truth.
-The dashboard intentionally remains static/mock for this phase.
+Supabase is the source of truth for every module, including sprints. Email/
+password auth, Postgres tables with Row-Level Security, a database access layer
+(`lib/db/`), and Supabase client utilities (`lib/supabase/`) are in place. The
+dashboard reads live Supabase data (Phase 5.6).
+
+Phase 6 adds: a Supabase-backed sprint system (`lib/db/sprints.ts`, sprint +
+sprint-task wiring in `lib/store/`, the list+detail `/sprints` page), a derived
+reminder center on a dedicated actionable `/reminders` page (overdue, due today,
+upcoming tasks, slipping projects, upcoming project deadlines, with mark
+done/in-progress, defer 1/3 days, and open-project actions), and dashboard
+integration (real current-sprint card + summary-first reminder card linking to
+`/reminders`). Reminders remain **derived** — no `reminder_logs` table.
 
 ## Resolved Decisions (Phase 1)
 
@@ -120,14 +127,27 @@ Notes:
 
 ## Phase 6: Reminders and Sprints
 
-- [ ] Build reminder center
-- [ ] Add due-today detection
-- [ ] Add overdue detection
-- [ ] Add slipping project detection
-- [ ] Build weekly sprint planner
-- [ ] Add sprint task assignment
-- [ ] Add sprint progress
-- [ ] Add weekly retrospective
+- [x] Build reminder center (dedicated actionable `/reminders` page)
+- [x] Add due-today detection (`getTasksDueToday`)
+- [x] Add overdue detection (`getOverdueTasks`)
+- [x] Add upcoming task + project deadline detection (`getUpcomingTasks`, `getUpcomingProjectDeadlines`)
+- [x] Add slipping project detection (`getSlippingProjects`)
+- [x] Add reminder quick actions (mark done / in progress, defer 1/3 days, open project)
+- [x] Build weekly sprint planner (`/sprints` list + detail page)
+- [x] Add sprint task assignment (`sprint_tasks` via `lib/db/sprints.ts`)
+- [x] Add sprint progress (completion-count based, `calculateSprintProgress`)
+- [x] Add weekly retrospective (per-sprint retrospective editor)
+- [x] Connect current sprint + derived reminders to the dashboard
+
+Notes:
+
+- `sprints` and `sprint_tasks` already existed in
+  `supabase/migrations/001_initial_schema.sql` with RLS; Phase 6 added no SQL
+  migration. `lib/db/sprints.ts` implements the CRUD + join operations.
+- The reminder center is derived from live task/project data on every render;
+  nothing is persisted (`reminder_logs` stays deferred).
+- Authenticated e2e coverage lives in `tests/e2e/sprints.spec.ts` (skips without
+  `E2E_TEST_EMAIL`/`E2E_TEST_PASSWORD`); manual steps in `tests/e2e/MANUAL_QA.md`.
 
 ## Phase 7: Analytics
 

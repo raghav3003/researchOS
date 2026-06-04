@@ -12,6 +12,7 @@ const PROTECTED_PREFIXES = [
   "/projects",
   "/goals",
   "/sprints",
+  "/reminders",
   "/analytics",
   "/settings",
 ];
