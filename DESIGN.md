@@ -21,6 +21,9 @@ Inspired by:
 - Vercel dashboard
 - Notion
 - Cron calendar
+- Apple Human Interface Guidelines (clarity, deference, depth: translucent
+  materials, restrained motion, type-led hierarchy)
+- Jira / GitHub Projects boards (status columns, card menus, view switching)
 
 The app should look modern and polished enough to showcase on GitHub.
 
@@ -94,6 +97,18 @@ Dashboard should use responsive cards.
 On mobile, sidebar should collapse.
 
 Tasks and Resources lists must support an "Unassigned" grouping for items with no linked project.
+
+The sidebar groups navigation by workflow — Plan (Goals, Projects, Sprints),
+Execute (Tasks, Resources, Reminders), Review (Analytics) — with Settings and
+sign-out pinned to the footer.
+
+Tasks support two switchable views (preference persisted per browser):
+
+- **List** — grouped by project, as above.
+- **Board** — a kanban board with one column per task status. Cards drag
+  between columns (pointer or keyboard) to change status; every card also has
+  an actions menu (edit / move to / delete) so drag-and-drop is never the only
+  path. Each column has a count and a quick-add that pre-fills the status.
 
 ## 7. Dashboard Components
 

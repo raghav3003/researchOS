@@ -52,7 +52,10 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  /* Geist first, then the Apple system stack so fallbacks still feel native. */
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.977 0.003 265);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -116,14 +119,14 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.19 0.014 265);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.62 0.19 280);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.26 0.015 265);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.62 0.19 280);
 }
 
 @layer base {
@@ -136,4 +139,20 @@
   html {
     @apply font-sans;
   }
+  /* Faint ambient glow at the top of dark pages: depth without decoration. */
+  .dark body {
+    background-image:
+      radial-gradient(1000px 620px at 80% -10%, oklch(0.62 0.19 280 / 0.08), transparent 60%),
+      radial-gradient(800px 500px at 0% -5%, oklch(0.6 0.15 220 / 0.05), transparent 55%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+}
+
+/* Thin, quiet scrollbars for horizontal surfaces like the task board. */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
 }

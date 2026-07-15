@@ -111,6 +111,16 @@ export const TASK_STATUS_CLASSES: Record<TaskStatus, string> = {
   skipped: "bg-muted text-muted-foreground",
 };
 
+/** Solid status dot colors for board column headers and menu indicators. */
+export const TASK_STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
+  not_started: "bg-muted-foreground/50",
+  in_progress: "bg-primary",
+  blocked: "bg-danger",
+  done: "bg-success",
+  deferred: "bg-warning",
+  skipped: "bg-muted-foreground/30",
+};
+
 export const PROJECT_STATUS_CLASSES: Record<ProjectStatus, string> = {
   not_started: "bg-muted text-muted-foreground",
   active: "bg-success/15 text-success",

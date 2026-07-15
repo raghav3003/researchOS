@@ -18,17 +18,21 @@ export const DEFAULT_TASK_FILTERS: TaskFilterValues = {
 interface TaskFiltersProps {
   values: TaskFilterValues;
   onChange: (values: TaskFilterValues) => void;
+  /** Hide the status filter (the board view already partitions by status). */
+  hideStatus?: boolean;
 }
 
-export function TaskFilters({ values, onChange }: TaskFiltersProps) {
+export function TaskFilters({ values, onChange, hideStatus }: TaskFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <FilterSelect
-        label="Status"
-        value={values.status}
-        onValueChange={(status) => onChange({ ...values, status })}
-        options={TASK_STATUS_OPTIONS}
-      />
+      {hideStatus ? null : (
+        <FilterSelect
+          label="Status"
+          value={values.status}
+          onValueChange={(status) => onChange({ ...values, status })}
+          options={TASK_STATUS_OPTIONS}
+        />
+      )}
       <FilterSelect
         label="Priority"
         value={values.priority}

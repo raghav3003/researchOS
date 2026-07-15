@@ -2,20 +2,27 @@
 
 ## Current Status
 
-Current phase: Phase 6 — Reminders and Weekly Sprints.
+Current phase: Phase 7 — Analytics.
 
 Supabase is the source of truth for every module, including sprints. Email/
 password auth, Postgres tables with Row-Level Security, a database access layer
 (`lib/db/`), and Supabase client utilities (`lib/supabase/`) are in place. The
 dashboard reads live Supabase data (Phase 5.6).
 
-Phase 6 adds: a Supabase-backed sprint system (`lib/db/sprints.ts`, sprint +
+Phase 6 added: a Supabase-backed sprint system (`lib/db/sprints.ts`, sprint +
 sprint-task wiring in `lib/store/`, the list+detail `/sprints` page), a derived
 reminder center on a dedicated actionable `/reminders` page (overdue, due today,
 upcoming tasks, slipping projects, upcoming project deadlines, with mark
 done/in-progress, defer 1/3 days, and open-project actions), and dashboard
 integration (real current-sprint card + summary-first reminder card linking to
 `/reminders`). Reminders remain **derived** — no `reminder_logs` table.
+
+Phase 7 adds: a Supabase-backed `/analytics` page built from **derived**
+analytics over the existing tables — pure view-model utilities in `lib/analytics/`
+and chart/card components in `components/analytics/` (overview metrics, task
+status/priority/completed-by-week, progress by area, project progress + slipping,
+resource status/type + reading counts, sprint completion, and reminder counts).
+Charts use Recharts; no new database tables were added.
 
 ## Resolved Decisions (Phase 1)
 
@@ -151,12 +158,54 @@ Notes:
 
 ## Phase 7: Analytics
 
-- [ ] Tasks completed chart
-- [ ] Progress by area chart
-- [ ] Reading status chart
-- [ ] Overdue trend chart
-- [ ] Project progress chart
-- [ ] Sprint completion chart
+Supabase-backed `/analytics` page, built entirely from **derived** analytics over
+the existing tables (no new tables, no `analytics_events`). Pure calculations
+live in `lib/analytics/` (`index.ts` view model + `task-`, `resource-`,
+`project-`, `sprint-analytics.ts`); presentation lives in `components/analytics/`.
+The page moved under the `(modules)` group so it shares the `StoreProvider` +
+`StoreErrorBanner` chrome, and stays auth-protected via `proxy.ts`. Charts use
+Recharts (already installed); each chart has a built-in empty state and the page
+has loading + global empty states.
+
+- [x] Overview metric cards (totals, completion rate, overdue, active/slipping
+      projects, reading queue, current sprint progress)
+- [x] Tasks completed chart (`tasks-completed-by-week-chart.tsx`, line)
+- [x] Task status + priority charts (`task-status-chart.tsx` bar,
+      `task-priority-chart.tsx` donut) + overdue/due-today/upcoming counts
+- [x] Progress by area chart (`progress-by-area-analytics.tsx`, horizontal bars,
+      reuses `summarizeAreas`/`calculateAreaProgress`)
+- [x] Project progress + slipping + status mix + soonest deadlines
+      (`project-progress-analytics.tsx`, reuses slipping logic)
+- [x] Reading status chart (`resource-status-chart.tsx`) + by-type + queue/
+      summarized/implemented counts
+- [x] Sprint completion (`sprint-analytics-card.tsx`: current + recent sprints,
+      progress bars, retrospective presence)
+- [x] Reminder analytics (`reminder-analytics-card.tsx`, reuses
+      `getReminderSummary`)
+- [x] Tests: `/analytics` redirect in `auth.spec.ts`; authenticated render smoke
+      in `analytics.spec.ts` (skips without `E2E_TEST_*`); Phase 7 manual QA in
+      `tests/e2e/MANUAL_QA.md`
+
+Notes:
+
+- No SQL migration: all sections are computed from `tasks`, `resources`,
+  `projects`, `goals`, `sprints`, `sprint_tasks` already in the store.
+- Out of scope (unchanged): AI analytics, email/Telegram reports, calendar/time/
+  habit tracking, activity-log or `analytics_events` tables, custom dashboards,
+  PDF/CSV export, public sharing.
+
+## Phase 7.5: UI/UX Polish (Board View)
+
+- [x] Tasks board view: kanban columns per status with drag-and-drop
+      (`@dnd-kit/core`), card actions menu (edit / move to / delete) as the
+      non-drag fallback, per-column quick-add, and a List/Board segmented
+      toggle persisted in `localStorage`
+- [x] Sidebar: grouped navigation (Plan / Execute / Review), translucent
+      sticky panel, Settings + sign-out pinned to the footer
+- [x] Visual pass: define the missing `--font-sans` stack (Geist + Apple
+      system fallbacks), navy-aligned sidebar palette, ambient dark gradient,
+      card shadows, subtle scrollbars
+- [x] Tests: board move-via-menu covered in `crud.spec.ts`
 
 ## Phase 8: Testing
 

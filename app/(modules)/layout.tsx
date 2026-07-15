@@ -11,7 +11,7 @@ export default function ModulesLayout({ children }: { children: React.ReactNode 
   return (
     <AppShell>
       <StoreProvider>
-        <div className="mx-auto max-w-6xl p-4 duration-500 animate-in fade-in sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-7xl p-4 duration-500 animate-in fade-in sm:p-6 lg:p-8">
           <StoreErrorBanner />
           {children}
         </div>

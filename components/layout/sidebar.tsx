@@ -16,22 +16,47 @@ import {
   Sparkles,
   Target,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/goals", label: "Goals", icon: Target },
-  { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/tasks", label: "Tasks", icon: ListChecks },
-  { href: "/resources", label: "Resources", icon: BookOpen },
-  { href: "/sprints", label: "Sprints", icon: CalendarRange },
-  { href: "/reminders", label: "Reminders", icon: Bell },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/settings", label: "Settings", icon: Settings },
-] as const;
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+/** Grouped by workflow (plan → execute → review) so the nav explains itself. */
+const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
+  {
+    label: null,
+    items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Plan",
+    items: [
+      { href: "/goals", label: "Goals", icon: Target },
+      { href: "/projects", label: "Projects", icon: FolderKanban },
+      { href: "/sprints", label: "Sprints", icon: CalendarRange },
+    ],
+  },
+  {
+    label: "Execute",
+    items: [
+      { href: "/tasks", label: "Tasks", icon: ListChecks },
+      { href: "/resources", label: "Resources", icon: BookOpen },
+      { href: "/reminders", label: "Reminders", icon: Bell },
+    ],
+  },
+  {
+    label: "Review",
+    items: [{ href: "/analytics", label: "Analytics", icon: BarChart3 }],
+  },
+];
+
+const SETTINGS_ITEM: NavItem = { href: "/settings", label: "Settings", icon: Settings };
 
 function Brand() {
   return (
@@ -44,33 +69,55 @@ function Brand() {
   );
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { href, label, icon: Icon } = item;
+  const active = pathname === href || pathname.startsWith(`${href}/`);
 
   return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        active
+          ? "bg-primary/15 text-primary ring-1 ring-primary/15"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {label}
+    </Link>
+  );
+}
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
     <nav className="flex flex-col gap-1" aria-label="Primary">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              active
-                ? "bg-primary/15 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            <Icon className="size-4 shrink-0" aria-hidden />
-            {label}
-          </Link>
-        );
-      })}
+      {NAV_SECTIONS.map((section, index) => (
+        <div key={section.label ?? index} className="flex flex-col gap-1">
+          {section.label ? (
+            <p className="px-3 pt-4 pb-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground/60 uppercase select-none">
+              {section.label}
+            </p>
+          ) : null}
+          {section.items.map((item) => (
+            <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+          ))}
+        </div>
+      ))}
     </nav>
+  );
+}
+
+function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <div className="mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-3">
+      <NavLink item={SETTINGS_ITEM} onNavigate={onNavigate} />
+      <SignOutButton />
+    </div>
   );
 }
 
@@ -79,16 +126,14 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-sidebar md:flex md:flex-col">
-        <div className="sticky top-0 flex h-full flex-col gap-6 p-4">
+      {/* Desktop sidebar: translucent panel that stays put while main scrolls. */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl md:flex">
+        <div className="scrollbar-subtle flex h-full flex-col gap-4 overflow-y-auto p-4">
           <div className="pt-2">
             <Brand />
           </div>
           <NavLinks />
-          <div className="mt-auto">
-            <SignOutButton />
-          </div>
+          <SidebarFooter />
         </div>
       </aside>
 
@@ -113,7 +158,7 @@ export function Sidebar() {
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
-          <div className="absolute inset-y-0 left-0 flex w-64 flex-col gap-6 border-r border-border bg-sidebar p-4">
+          <div className="absolute inset-y-0 left-0 flex w-64 flex-col gap-4 overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 duration-200 animate-in slide-in-from-left">
             <div className="flex items-center justify-between">
               <Brand />
               <button
@@ -126,9 +171,7 @@ export function Sidebar() {
               </button>
             </div>
             <NavLinks onNavigate={() => setMobileOpen(false)} />
-            <div className="mt-auto">
-              <SignOutButton />
-            </div>
+            <SidebarFooter onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       )}

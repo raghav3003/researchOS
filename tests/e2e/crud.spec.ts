@@ -54,6 +54,12 @@ test.describe("Authenticated CRUD", () => {
       try {
         await page.goto(route);
         await waitForHydration(page);
+        // The tasks page persists its view; if a test failed mid-board the
+        // row delete button only exists in the list view, so switch back.
+        const listToggle = page.getByRole("button", { name: "List" });
+        if (await listToggle.isVisible().catch(() => false)) {
+          await listToggle.click();
+        }
         // The deepest element containing both the unique title and the row's
         // delete button is the row/card for this item.
         const scope = page
@@ -135,6 +141,45 @@ test.describe("Authenticated CRUD", () => {
     await expect(
       page.getByRole("checkbox", { name: `Mark "${title}" not done` }),
     ).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("user can move a task between board columns via the card menu", async ({ page }) => {
+    const title = unique("E2E board");
+    await page.goto("/tasks");
+    await waitForHydration(page);
+
+    await page.getByRole("button", { name: "New task" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Title").fill(title);
+    await dialog.getByRole("button", { name: "Create task" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(title)).toBeVisible({ timeout: 15_000 });
+    created.push({ route: "/tasks", title, deleteLabel: "Delete task" });
+
+    // Switch to the board: the new task starts in the "Not started" column.
+    await page.getByRole("button", { name: "Board" }).click();
+    const notStarted = page.locator('section[aria-label="Not started column"]');
+    await expect(notStarted.getByText(title)).toBeVisible();
+
+    // The card menu is the pointer-free path for moving between columns.
+    // exact: true — the draggable card is itself a role=button whose accessible
+    // name contains this label, so a substring match would hit both.
+    await notStarted
+      .getByRole("button", { name: `Task actions for "${title}"`, exact: true })
+      .click();
+    await page.getByRole("menuitem", { name: "Move to" }).click();
+    await page.getByRole("menuitem", { name: "In progress" }).click();
+
+    const inProgress = page.locator('section[aria-label="In progress column"]');
+    await expect(inProgress.getByText(title)).toBeVisible({ timeout: 15_000 });
+
+    // The move survives a reload (persisted to Supabase).
+    await page.reload();
+    await waitForHydration(page);
+    await expect(inProgress.getByText(title)).toBeVisible({ timeout: 15_000 });
+
+    // Return to the list view so the teardown's delete button is reachable.
+    await page.getByRole("button", { name: "List" }).click();
   });
 
   test("user can create a resource", async ({ page }) => {

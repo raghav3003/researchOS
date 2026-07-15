@@ -38,12 +38,12 @@ interface TaskFormState {
   notes: string;
 }
 
-function initialState(task?: Task): TaskFormState {
+function initialState(task?: Task, defaultStatus?: Task["status"]): TaskFormState {
   return {
     title: task?.title ?? "",
     description: task?.description ?? "",
     area: task?.area ?? "research",
-    status: task?.status ?? "not_started",
+    status: task?.status ?? defaultStatus ?? "not_started",
     priority: task?.priority ?? "medium",
     projectId: task?.projectId ?? UNASSIGNED,
     dueDate: task?.dueDate ?? "",
@@ -58,12 +58,20 @@ interface TaskFormDialogProps {
   onOpenChange: (open: boolean) => void;
   /** When provided, the dialog edits this task; otherwise it creates a new one. */
   task?: Task;
+  /** Initial status for new tasks (e.g. the board column the add came from). */
+  defaultStatus?: Task["status"];
   projects: Project[];
 }
 
-export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormDialogProps) {
+export function TaskFormDialog({
+  open,
+  onOpenChange,
+  task,
+  defaultStatus,
+  projects,
+}: TaskFormDialogProps) {
   const { addTask, updateTask } = useTasks();
-  const [form, setForm] = useState<TaskFormState>(() => initialState(task));
+  const [form, setForm] = useState<TaskFormState>(() => initialState(task, defaultStatus));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,7 +80,7 @@ export function TaskFormDialog({ open, onOpenChange, task, projects }: TaskFormD
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setForm(initialState(task));
+      setForm(initialState(task, defaultStatus));
       setErrors({});
       setSubmitting(false);
     }
