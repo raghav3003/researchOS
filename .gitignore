@@ -50,3 +50,8 @@ next-env.d.ts
 node_modules/
 /blob-report/
 /playwright/.auth/
+
+# Claude Code project skills are shared tooling (global gitignore hides .claude/)
+!.claude/
+.claude/*
+!.claude/skills/
