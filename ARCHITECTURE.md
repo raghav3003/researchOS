@@ -80,9 +80,12 @@ components/
 
 lib/
   db/
+  store/
   mock/
   progress/
   reminders/
+  dashboard/
+  analytics/
   dates/
   validators/
 
@@ -326,6 +329,43 @@ Supported auth methods:
 
 - email/password (implemented)
 - Google login later
+
+## 11a. Analytics (Phase 7)
+
+The `/analytics` page is **fully derived** from the existing Supabase-backed data
+(tasks, resources, projects, goals, sprints, sprint_tasks). No new tables were
+added; there is no `analytics_events` / activity-log table and nothing is
+persisted for analytics.
+
+Pure view-model logic lives in `lib/analytics/`, mirroring the `lib/dashboard/`
+pattern (data in → view model out, no React):
+
+- `index.ts` — `buildAnalyticsViewModel(data)` composes every section, plus the
+  overview metrics and the `isEmpty` flag. Re-exports the section types.
+- `task-analytics.ts` — status/priority distributions, completion rate (over
+  non-skipped tasks), tasks-completed-by-week buckets, and overdue/due-today/
+  upcoming counts.
+- `resource-analytics.ts` — status/type distributions and reading-queue /
+  summarized / implemented counts.
+- `project-analytics.ts` — active-project progress, slipping count, status
+  distribution, and the top-5 soonest deadlines.
+- `sprint-analytics.ts` — current sprint summary + recent sprints with
+  completion-count progress and retrospective presence.
+
+These reuse the existing derivations (`lib/progress`: `summarizeAreas`,
+`calculateProjectProgress`, `calculateSprintProgress`; `lib/reminders`:
+`getOverdueTasks`, `getSlippingProjects`, `getReminderSummary`; `lib/dashboard`:
+`getActiveProjects`, `getReadingQueue`) so analytics never re-implements progress
+or slipping rules.
+
+Presentation lives in `components/analytics/`. `analytics-view.tsx` is the
+client orchestrator (reads the store, memoizes the view model, handles loading /
+global-empty / render). `chart-kit.tsx` holds the shared Recharts helpers
+(theme-aligned palette, tooltip, and a fixed-height `ChartFrame` with a built-in
+empty state). Charts (Recharts) are simple bar / donut / line; each chart and
+card carries its own empty state. The page lives under the `(modules)` route
+group, so it shares the `StoreProvider` + `StoreErrorBanner` chrome and stays
+auth-protected by `proxy.ts` (`/analytics`).
 
 ## 12. Security
 

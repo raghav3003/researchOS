@@ -27,4 +27,9 @@ test.describe("Auth gating", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/);
   });
+
+  test("redirects an unauthenticated user from /analytics to /login", async ({ page }) => {
+    await page.goto("/analytics");
+    await expect(page).toHaveURL(/\/login$/);
+  });
 });

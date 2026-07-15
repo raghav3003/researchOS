@@ -40,7 +40,7 @@ export default defineConfig({
     },
     {
       name: "authenticated",
-      testMatch: /(crud|sprints)\.spec\.ts/,
+      testMatch: /(crud|sprints|analytics)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: STORAGE_STATE },
     },

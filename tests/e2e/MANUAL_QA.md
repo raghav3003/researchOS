@@ -98,6 +98,34 @@ enforced, or to validate against a fresh Supabase project.
       reminders" link to `/reminders`; the dashboard weekly-sprint card shows the
       current sprint's progress and "up next" tasks.
 
+## Analytics (Phase 7)
+
+- [ ] Visiting `/analytics` while signed out redirects to `/login` (covered by
+      `auth.spec.ts`).
+- [ ] `/analytics` loads with the "Analytics" heading and a calm loading skeleton
+      while the store hydrates.
+- [ ] With **no data at all**, the page shows the "No data to analyze yet" empty
+      state (try a fresh account).
+- [ ] With data, the overview grid shows: total tasks, completed, completion
+      rate, overdue tasks, active projects, slipping projects, reading queue, and
+      current sprint progress (or "No active sprint").
+- [ ] Task section: status bar chart, priority donut, and "Tasks completed by
+      week" line chart render; overdue / due-today / upcoming counts match
+      `/reminders`.
+- [ ] Progress-by-area bars match the dashboard's area progress (same
+      `summarizeAreas` source).
+- [ ] Project section: active projects show progress bars; a behind-pace project
+      shows a "Slipping" badge and the slipping banner; soonest deadlines and the
+      status chips render.
+- [ ] Resource section: "Resources by status" bars render; reading-queue /
+      summarized / implemented counts and the by-type chips match `/resources`.
+- [ ] Sprint section: current sprint card + recent sprint progress bars render;
+      a sprint with a retrospective shows the notebook icon.
+- [ ] "Attention needed" counts match the `/reminders` page.
+- [ ] Each individual chart shows its own empty state when its data is empty
+      (e.g. no resources → "No resources yet") while other sections still render.
+- [ ] Numbers update after creating/completing a task or resource and reloading.
+
 ---
 
 ## Running the authenticated suite
